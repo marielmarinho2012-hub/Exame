@@ -1,0 +1,1553 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>1º BFEsp — Sistema de Exame Básico</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  /* ============================================================
+     1º BFEsp — TOKENS DE DESIGN
+     ============================================================ */
+  :root{
+    --bg-base:#0a0a0b;
+    --bg-graphite:#161618;
+    --bg-graphite-2:#1f1f22;
+    --bg-card:rgba(28,28,31,0.62);
+    --bg-card-solid:#1c1c1f;
+    --glass-border:rgba(212,175,55,0.22);
+    --glass-border-strong:rgba(212,175,55,0.45);
+
+    --gold:#c9a227;
+    --gold-bright:#e7c44e;
+    --gold-soft:rgba(201,162,39,0.16);
+    --gold-glow:rgba(231,196,78,0.35);
+
+    --red:#e63946;
+    --red-bright:#ff4d5e;
+    --red-soft:rgba(230,57,70,0.16);
+
+    --green:#2fbf6f;
+    --green-bright:#3fe089;
+    --green-soft:rgba(47,191,111,0.16);
+
+    --blue:#2d6cdf;
+    --blue-bright:#3d7cf0;
+    --blue-soft:rgba(45,108,223,0.16);
+
+    --text-primary:#f2f1ec;
+    --text-secondary:#9a9a9f;
+    --text-muted:#6b6b70;
+
+    --radius-sm:8px;
+    --radius-md:14px;
+    --radius-lg:20px;
+    --radius-xl:28px;
+
+    --shadow-soft:0 8px 24px rgba(0,0,0,0.45);
+    --shadow-deep:0 18px 48px rgba(0,0,0,0.55);
+    --shadow-gold:0 0 28px rgba(231,196,78,0.18);
+
+    --font-display:'Oswald',sans-serif;
+    --font-body:'Rajdhani',sans-serif;
+    --font-mono:'Share Tech Mono',monospace;
+
+    --ease:cubic-bezier(0.22,1,0.36,1);
+  }
+
+  [data-theme="claro"]{
+    --bg-base:#eceae3;
+    --bg-graphite:#ffffff;
+    --bg-graphite-2:#f4f2ec;
+    --bg-card:rgba(255,255,255,0.72);
+    --bg-card-solid:#ffffff;
+    --glass-border:rgba(140,108,15,0.30);
+    --glass-border-strong:rgba(140,108,15,0.55);
+    --text-primary:#1c1c1c;
+    --text-secondary:#54534d;
+    --text-muted:#86847c;
+  }
+
+  *,*::before,*::after{ box-sizing:border-box; }
+
+  html{ scroll-behavior:smooth; }
+
+  body{
+    margin:0;
+    min-height:100vh;
+    background:
+      radial-gradient(ellipse at 15% 0%, rgba(201,162,39,0.05), transparent 45%),
+      radial-gradient(ellipse at 85% 0%, rgba(45,108,223,0.05), transparent 45%),
+      linear-gradient(160deg, var(--bg-base) 0%, var(--bg-graphite) 60%, var(--bg-base) 100%);
+    color:var(--text-primary);
+    font-family:var(--font-body);
+    font-weight:500;
+    letter-spacing:0.01em;
+    transition:background 0.4s var(--ease), color 0.4s var(--ease);
+    overflow-x:hidden;
+    position:relative;
+  }
+
+  /* textura tática de fundo */
+  body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    z-index:0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+    background-size:42px 42px;
+    mask-image:radial-gradient(ellipse at center, black 0%, transparent 75%);
+    -webkit-mask-image:radial-gradient(ellipse at center, black 0%, transparent 75%);
+  }
+
+  ::selection{ background:var(--gold-soft); color:var(--gold-bright); }
+
+  :focus-visible{
+    outline:2px solid var(--gold-bright);
+    outline-offset:3px;
+    border-radius:4px;
+  }
+
+  ::-webkit-scrollbar{ width:10px; height:10px; }
+  ::-webkit-scrollbar-track{ background:var(--bg-base); }
+  ::-webkit-scrollbar-thumb{ background:var(--bg-graphite-2); border-radius:10px; border:2px solid var(--bg-base); }
+  ::-webkit-scrollbar-thumb:hover{ background:var(--gold); }
+
+  /* ============================================================
+     TELA DE CARREGAMENTO
+     ============================================================ */
+  #loadingScreen{
+    position:fixed;
+    inset:0;
+    z-index:999;
+    background:radial-gradient(ellipse at center, #141416 0%, #070708 100%);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:22px;
+    transition:opacity 0.7s var(--ease), visibility 0.7s var(--ease);
+  }
+  #loadingScreen.hidden{
+    opacity:0;
+    visibility:hidden;
+    pointer-events:none;
+  }
+  .loading-emblem{
+    font-size:54px;
+    filter:drop-shadow(0 0 18px var(--gold-glow));
+    animation:pulseEmblem 1.8s ease-in-out infinite;
+  }
+  @keyframes pulseEmblem{
+    0%,100%{ transform:scale(1); opacity:0.85; }
+    50%{ transform:scale(1.08); opacity:1; }
+  }
+  .loading-title{
+    font-family:var(--font-display);
+    letter-spacing:0.32em;
+    font-size:13px;
+    color:var(--gold-bright);
+    text-transform:uppercase;
+  }
+  .loading-bar-track{
+    width:240px;
+    height:4px;
+    background:rgba(255,255,255,0.08);
+    border-radius:4px;
+    overflow:hidden;
+  }
+  .loading-bar-fill{
+    height:100%;
+    width:0%;
+    background:linear-gradient(90deg, var(--gold), var(--gold-bright));
+    border-radius:4px;
+    animation:loadFill 1.6s var(--ease) forwards;
+    box-shadow:0 0 12px var(--gold-glow);
+  }
+  @keyframes loadFill{
+    0%{ width:0%; }
+    100%{ width:100%; }
+  }
+  .loading-sub{
+    font-family:var(--font-mono);
+    font-size:11px;
+    letter-spacing:0.18em;
+    color:var(--text-muted);
+    text-transform:uppercase;
+  }
+
+  /* ============================================================
+     LAYOUT GERAL
+     ============================================================ */
+  .app-shell{
+    position:relative;
+    z-index:1;
+    max-width:1180px;
+    margin:0 auto;
+    padding:18px 20px 60px;
+  }
+
+  /* ============================================================
+     CABEÇALHO
+     ============================================================ */
+  header.command-header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:18px;
+    flex-wrap:wrap;
+    padding:18px 24px;
+    margin-bottom:26px;
+    border-radius:var(--radius-lg);
+    background:var(--bg-card);
+    backdrop-filter:blur(18px);
+    -webkit-backdrop-filter:blur(18px);
+    border:1px solid var(--glass-border);
+    box-shadow:var(--shadow-soft);
+    animation:fadeSlideDown 0.7s var(--ease);
+  }
+  @keyframes fadeSlideDown{
+    from{ opacity:0; transform:translateY(-16px); }
+    to{ opacity:1; transform:translateY(0); }
+  }
+
+  .header-left{
+    display:flex;
+    align-items:center;
+    gap:16px;
+    min-width:0;
+  }
+
+  .logo-slot{
+    width:58px;
+    height:58px;
+    flex-shrink:0;
+    border-radius:50%;
+    border:2px solid var(--glass-border-strong);
+    background:radial-gradient(circle at 35% 30%, rgba(231,196,78,0.18), rgba(0,0,0,0.4));
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+    box-shadow:0 0 0 4px rgba(201,162,39,0.06), var(--shadow-soft);
+    position:relative;
+  }
+  .logo-slot img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+  }
+  .logo-slot .logo-fallback{
+    display:none;
+    font-size:26px;
+    color:var(--gold-bright);
+  }
+
+  .header-titles h1{
+    margin:0;
+    font-family:var(--font-display);
+    font-weight:700;
+    font-size:clamp(20px,3vw,28px);
+    letter-spacing:0.04em;
+    color:var(--text-primary);
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .header-titles h1 .shield{
+    filter:drop-shadow(0 0 10px var(--gold-glow));
+  }
+  .header-titles .system-name{
+    margin:2px 0 0;
+    font-size:13px;
+    font-weight:600;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:var(--gold-bright);
+  }
+  .header-titles .motto{
+    margin:6px 0 0;
+    font-size:11px;
+    letter-spacing:0.22em;
+    text-transform:uppercase;
+    color:var(--text-muted);
+    font-family:var(--font-mono);
+  }
+
+  .header-right{
+    display:flex;
+    align-items:center;
+    gap:18px;
+  }
+
+  .clock-block{
+    text-align:right;
+    line-height:1.2;
+  }
+  .clock-time{
+    font-family:var(--font-mono);
+    font-size:22px;
+    color:var(--gold-bright);
+    letter-spacing:0.06em;
+    text-shadow:0 0 14px rgba(231,196,78,0.25);
+  }
+  .clock-date{
+    font-size:11px;
+    color:var(--text-muted);
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+  }
+
+  .theme-toggle{
+    width:42px;
+    height:42px;
+    border-radius:50%;
+    border:1px solid var(--glass-border);
+    background:rgba(255,255,255,0.04);
+    color:var(--gold-bright);
+    font-size:18px;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    transition:transform 0.3s var(--ease), background 0.3s var(--ease), box-shadow 0.3s var(--ease);
+  }
+  .theme-toggle:hover{
+    transform:scale(1.08) rotate(12deg);
+    background:var(--gold-soft);
+    box-shadow:var(--shadow-gold);
+  }
+
+  /* ============================================================
+     CARTÕES / GLASSMORPHISM BASE
+     ============================================================ */
+  .panel{
+    background:var(--bg-card);
+    backdrop-filter:blur(16px);
+    -webkit-backdrop-filter:blur(16px);
+    border:1px solid var(--glass-border);
+    border-radius:var(--radius-lg);
+    box-shadow:var(--shadow-soft);
+    padding:26px;
+    margin-bottom:24px;
+    position:relative;
+    overflow:hidden;
+    animation:fadeUp 0.6s var(--ease) both;
+  }
+  .panel::before{
+    content:"";
+    position:absolute;
+    top:0; left:0; right:0;
+    height:1px;
+    background:linear-gradient(90deg, transparent, var(--glass-border-strong), transparent);
+  }
+  @keyframes fadeUp{
+    from{ opacity:0; transform:translateY(18px); }
+    to{ opacity:1; transform:translateY(0); }
+  }
+
+  .panel-title{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin:0 0 18px;
+    font-family:var(--font-display);
+    font-size:16px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--text-primary);
+  }
+  .panel-title .bar{
+    width:4px;
+    height:18px;
+    border-radius:3px;
+    background:linear-gradient(180deg, var(--gold-bright), var(--gold));
+    box-shadow:0 0 10px var(--gold-glow);
+  }
+
+  .hidden-section{ display:none !important; }
+
+  /* ============================================================
+     FORMULÁRIO DE REGISTRO
+     ============================================================ */
+  .registro-grid{
+    display:flex;
+    gap:16px;
+    flex-wrap:wrap;
+    align-items:flex-end;
+  }
+  .field-group{
+    flex:1 1 260px;
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+  .field-group label{
+    font-size:12px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--text-secondary);
+    font-weight:600;
+  }
+  .field-group input{
+    background:rgba(255,255,255,0.04);
+    border:1px solid var(--glass-border);
+    border-radius:var(--radius-sm);
+    padding:13px 16px;
+    color:var(--text-primary);
+    font-family:var(--font-body);
+    font-size:16px;
+    font-weight:600;
+    letter-spacing:0.03em;
+    transition:border-color 0.25s var(--ease), box-shadow 0.25s var(--ease), background 0.25s var(--ease);
+  }
+  .field-group input::placeholder{ color:var(--text-muted); font-weight:500; }
+  .field-group input:focus{
+    border-color:var(--gold-bright);
+    box-shadow:0 0 0 3px rgba(231,196,78,0.14);
+    background:rgba(255,255,255,0.06);
+    outline:none;
+  }
+  .field-hint{
+    font-size:11px;
+    color:var(--red);
+    min-height:14px;
+    letter-spacing:0.03em;
+  }
+
+  /* ============================================================
+     BOTÕES
+     ============================================================ */
+  .btn{
+    position:relative;
+    overflow:hidden;
+    border:none;
+    border-radius:var(--radius-sm);
+    cursor:pointer;
+    font-family:var(--font-body);
+    font-weight:700;
+    letter-spacing:0.05em;
+    text-transform:uppercase;
+    font-size:13px;
+    padding:13px 22px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    transition:transform 0.18s var(--ease), box-shadow 0.25s var(--ease), filter 0.25s var(--ease);
+    white-space:nowrap;
+  }
+  .btn::after{
+    content:"";
+    position:absolute;
+    top:0; left:-120%;
+    width:60%; height:100%;
+    background:linear-gradient(115deg, transparent, rgba(255,255,255,0.35), transparent);
+    transform:skewX(-20deg);
+    transition:left 0.6s ease;
+  }
+  .btn:hover::after{ left:130%; }
+  .btn:hover{ transform:translateY(-2px); }
+  .btn:active{ transform:translateY(0) scale(0.97); }
+  .btn:disabled{
+    opacity:0.35;
+    cursor:not-allowed;
+    filter:grayscale(0.4);
+    transform:none !important;
+  }
+  .btn:disabled::after{ display:none; }
+
+  .btn-gold{
+    background:linear-gradient(135deg, var(--gold-bright), var(--gold));
+    color:#1a1505;
+    box-shadow:0 6px 18px rgba(201,162,39,0.28);
+  }
+  .btn-gold:hover{ box-shadow:0 10px 26px rgba(231,196,78,0.4); }
+
+  .btn-blue{
+    background:linear-gradient(135deg, var(--blue-bright), var(--blue));
+    color:#fff;
+    box-shadow:0 6px 18px rgba(45,108,223,0.28);
+  }
+  .btn-blue:hover{ box-shadow:0 10px 26px rgba(61,124,240,0.4); }
+
+  .btn-red{
+    background:linear-gradient(135deg, var(--red-bright), var(--red));
+    color:#fff;
+    box-shadow:0 6px 18px rgba(230,57,70,0.28);
+  }
+  .btn-red:hover{ box-shadow:0 10px 26px rgba(255,77,94,0.4); }
+
+  .btn-green{
+    background:linear-gradient(135deg, var(--green-bright), var(--green));
+    color:#06210f;
+    box-shadow:0 6px 18px rgba(47,191,111,0.28);
+  }
+  .btn-green:hover{ box-shadow:0 10px 26px rgba(63,224,137,0.4); }
+
+  .btn-ghost{
+    background:rgba(255,255,255,0.05);
+    color:var(--text-primary);
+    border:1px solid var(--glass-border);
+    box-shadow:none;
+  }
+  .btn-ghost:hover{ background:rgba(255,255,255,0.09); border-color:var(--glass-border-strong); }
+
+  .btn-sm{ padding:9px 14px; font-size:11px; }
+  .btn-block{ width:100%; }
+
+  /* ============================================================
+     PROGRESSO
+     ============================================================ */
+  .progress-meta{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:14px;
+    margin-bottom:18px;
+  }
+  .meta-card{
+    background:rgba(255,255,255,0.03);
+    border:1px solid var(--glass-border);
+    border-radius:var(--radius-md);
+    padding:14px 16px;
+    text-align:center;
+    transition:border-color 0.3s var(--ease), transform 0.3s var(--ease);
+  }
+  .meta-card:hover{ transform:translateY(-3px); border-color:var(--glass-border-strong); }
+  .meta-label{
+    font-size:10px;
+    letter-spacing:0.16em;
+    text-transform:uppercase;
+    color:var(--text-muted);
+    margin-bottom:6px;
+  }
+  .meta-value{
+    font-family:var(--font-mono);
+    font-size:19px;
+    color:var(--gold-bright);
+  }
+
+  .progress-track{
+    width:100%;
+    height:14px;
+    border-radius:20px;
+    background:rgba(255,255,255,0.05);
+    border:1px solid var(--glass-border);
+    overflow:hidden;
+    position:relative;
+  }
+  .progress-fill{
+    height:100%;
+    width:0%;
+    border-radius:20px;
+    background:linear-gradient(90deg, var(--gold), var(--gold-bright));
+    box-shadow:0 0 14px var(--gold-glow);
+    transition:width 0.5s var(--ease);
+    position:relative;
+  }
+  .progress-fill::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:linear-gradient(110deg, transparent 30%, rgba(255,255,255,0.45) 50%, transparent 70%);
+    background-size:200% 100%;
+    animation:shimmer 2.2s linear infinite;
+  }
+  @keyframes shimmer{
+    0%{ background-position:200% 0; }
+    100%{ background-position:-200% 0; }
+  }
+  .progress-percent{
+    text-align:right;
+    margin-top:8px;
+    font-family:var(--font-mono);
+    font-size:12px;
+    color:var(--text-secondary);
+  }
+
+  /* ============================================================
+     ETAPAS DO EXAME
+     ============================================================ */
+  .stages-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(290px,1fr));
+    gap:18px;
+  }
+
+  .stage-card{
+    position:relative;
+    border-radius:var(--radius-lg);
+    border:1px solid var(--glass-border);
+    background:linear-gradient(160deg, rgba(255,255,255,0.035), rgba(255,255,255,0.012));
+    padding:20px;
+    overflow:hidden;
+    transition:border-color 0.35s var(--ease), box-shadow 0.35s var(--ease), transform 0.35s var(--ease), opacity 0.35s var(--ease);
+  }
+  .stage-card::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    border-radius:inherit;
+    padding:1px;
+    background:linear-gradient(135deg, var(--glass-border-strong), transparent 60%);
+    -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite:xor;
+    mask-composite:exclude;
+    opacity:0;
+    transition:opacity 0.35s var(--ease);
+    pointer-events:none;
+  }
+  .stage-card.is-active{
+    border-color:var(--glass-border-strong);
+    box-shadow:var(--shadow-gold), var(--shadow-soft);
+    transform:translateY(-2px);
+  }
+  .stage-card.is-active::before{ opacity:1; }
+  .stage-card.is-completed{
+    border-color:rgba(47,191,111,0.45);
+  }
+  .stage-card.is-locked{
+    opacity:0.42;
+    filter:grayscale(0.5);
+  }
+  .stage-card.is-locked .stage-controls button{ pointer-events:none; }
+
+  .stage-card.alert-flash{
+    animation:flashRed 0.6s ease-in-out 4;
+  }
+  @keyframes flashRed{
+    0%,100%{ background-color:transparent; border-color:var(--glass-border); }
+    50%{ background-color:rgba(230,57,70,0.22); border-color:var(--red-bright); }
+  }
+
+  .stage-head{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:10px;
+    margin-bottom:10px;
+  }
+  .stage-index{
+    font-family:var(--font-mono);
+    font-size:11px;
+    color:var(--gold-bright);
+    letter-spacing:0.1em;
+  }
+  .stage-name{
+    font-family:var(--font-display);
+    font-size:18px;
+    font-weight:600;
+    letter-spacing:0.02em;
+    margin:2px 0 0;
+    color:var(--text-primary);
+  }
+  .stage-status-tag{
+    font-size:10px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    padding:4px 9px;
+    border-radius:20px;
+    font-weight:700;
+    flex-shrink:0;
+  }
+  .tag-locked{ background:rgba(255,255,255,0.06); color:var(--text-muted); }
+  .tag-active{ background:var(--blue-soft); color:var(--blue-bright); }
+  .tag-paused{ background:var(--gold-soft); color:var(--gold-bright); }
+  .tag-completed{ background:var(--green-soft); color:var(--green-bright); }
+  .tag-esgotado{ background:var(--red-soft); color:var(--red-bright); animation:pulseTag 1s ease-in-out infinite; }
+  @keyframes pulseTag{ 0%,100%{ opacity:1;} 50%{ opacity:0.55;} }
+
+  .stage-points{
+    font-size:11px;
+    color:var(--text-secondary);
+    margin-bottom:14px;
+    letter-spacing:0.04em;
+  }
+  .stage-points strong{ color:var(--gold-bright); }
+
+  .stage-timer-wrap{
+    position:relative;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    margin:10px 0 18px;
+  }
+  .stage-timer{
+    font-family:var(--font-mono);
+    font-size:46px;
+    letter-spacing:0.04em;
+    color:var(--text-primary);
+    text-shadow:0 0 18px rgba(255,255,255,0.06);
+    transition:color 0.3s var(--ease);
+  }
+  .stage-timer.warning{
+    color:var(--red-bright);
+    animation:pulseWarn 0.9s ease-in-out infinite;
+  }
+  @keyframes pulseWarn{
+    0%,100%{ transform:scale(1); }
+    50%{ transform:scale(1.06); }
+  }
+
+  .esgotado-overlay{
+    position:absolute;
+    inset:-8px -16px;
+    background:rgba(10,10,11,0.78);
+    border:1px solid var(--red-bright);
+    border-radius:var(--radius-md);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    flex-direction:column;
+    gap:4px;
+    z-index:2;
+  }
+  .esgotado-overlay.show{ display:flex; animation:fadeUp 0.3s var(--ease); }
+  .esgotado-overlay span{
+    font-family:var(--font-display);
+    color:var(--red-bright);
+    letter-spacing:0.12em;
+    font-size:15px;
+    text-shadow:0 0 14px rgba(255,77,94,0.5);
+  }
+
+  .stage-controls{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:8px;
+  }
+  .stage-controls .btn{ font-size:11px; padding:10px 10px; }
+  .stage-controls .btn-next{ grid-column:1 / -1; }
+
+  /* ============================================================
+     PONTUAÇÃO
+     ============================================================ */
+  .score-grid{
+    display:flex;
+    gap:12px;
+    flex-wrap:wrap;
+    margin-bottom:20px;
+  }
+  .score-btn{
+    flex:1 1 110px;
+    min-width:90px;
+    font-size:16px;
+    padding:16px 10px;
+  }
+
+  .score-total-box{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:14px;
+    padding:20px 24px;
+    border-radius:var(--radius-md);
+    background:linear-gradient(135deg, rgba(201,162,39,0.10), rgba(201,162,39,0.02));
+    border:1px solid var(--glass-border-strong);
+  }
+  .score-total-label{
+    font-size:12px;
+    letter-spacing:0.16em;
+    text-transform:uppercase;
+    color:var(--text-secondary);
+  }
+  .score-total-value{
+    font-family:var(--font-display);
+    font-size:42px;
+    color:var(--gold-bright);
+    text-shadow:0 0 22px rgba(231,196,78,0.35);
+    animation:none;
+  }
+  .score-total-value.bump{ animation:bumpScore 0.45s var(--ease); }
+  @keyframes bumpScore{
+    0%{ transform:scale(1); }
+    40%{ transform:scale(1.18); }
+    100%{ transform:scale(1); }
+  }
+
+  .score-log{
+    margin-top:16px;
+    max-height:120px;
+    overflow-y:auto;
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+  }
+  .score-log-item{
+    font-family:var(--font-mono);
+    font-size:11px;
+    color:var(--text-muted);
+    display:flex;
+    justify-content:space-between;
+    border-bottom:1px dashed rgba(255,255,255,0.06);
+    padding-bottom:4px;
+  }
+  .score-log-item span:last-child{ color:var(--gold-bright); }
+
+  /* ============================================================
+     RESULTADO FINAL
+     ============================================================ */
+  .result-banner{
+    text-align:center;
+    padding:34px 20px;
+  }
+  .result-banner .icon{ font-size:46px; margin-bottom:10px; display:block; filter:drop-shadow(0 0 16px var(--gold-glow)); }
+  .result-banner h2{
+    font-family:var(--font-display);
+    font-size:24px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    margin:0 0 6px;
+    color:var(--text-primary);
+  }
+  .result-banner p{ color:var(--text-secondary); margin:0 0 22px; }
+  .result-stats{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+    gap:14px;
+    margin-bottom:24px;
+  }
+  .result-stats .meta-card .meta-value{ font-size:24px; }
+
+  /* ============================================================
+     RODAPÉ
+     ============================================================ */
+  footer.command-footer{
+    text-align:center;
+    padding:26px 10px 10px;
+    color:var(--text-muted);
+    font-size:11px;
+    letter-spacing:0.08em;
+    font-family:var(--font-mono);
+  }
+  footer.command-footer .divider{
+    width:120px;
+    height:1px;
+    margin:0 auto 14px;
+    background:linear-gradient(90deg, transparent, var(--glass-border-strong), transparent);
+  }
+
+  /* ============================================================
+     RESPONSIVIDADE
+     ============================================================ */
+  @media (max-width: 768px){
+    .app-shell{ padding:14px 14px 50px; }
+    header.command-header{ padding:16px 18px; justify-content:center; text-align:center; }
+    .header-left{ flex-direction:column; }
+    .header-right{ width:100%; justify-content:center; }
+    .progress-meta{ grid-template-columns:1fr; }
+    .stages-grid{ grid-template-columns:1fr; }
+    .score-total-box{ flex-direction:column; align-items:flex-start; }
+    .score-total-value{ font-size:34px; }
+  }
+  @media (max-width: 420px){
+    .stage-timer{ font-size:38px; }
+    .clock-time{ font-size:18px; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important; }
+  }
+</style>
+</head>
+<body data-theme="tatico">
+
+  <div id="loadingScreen">
+    <div class="loading-emblem">🛡️</div>
+    <div class="loading-title">1º BFEsp</div>
+    <div class="loading-bar-track"><div class="loading-bar-fill"></div></div>
+    <div class="loading-sub">Inicializando Sistema Tático…</div>
+  </div>
+
+  <div class="app-shell">
+
+    <header class="command-header">
+      <div class="header-left">
+        <div class="logo-slot">
+          <img id="logoImg" src="logo.png" alt="Logo 1º BFEsp"
+               onerror="this.style.display='none'; document.getElementById('logoFallback').style.display='flex';">
+          <div class="logo-fallback" id="logoFallback">🛡️</div>
+        </div>
+        <div class="header-titles">
+          <h1><span class="shield">🛡️</span> 1º BFEsp</h1>
+          <p class="system-name">Sistema de Exame Básico</p>
+          <p class="motto">Disciplina • Honra • Excelência</p>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="clock-block">
+          <div class="clock-time" id="clockTime">00:00:00</div>
+          <div class="clock-date" id="clockDate">--/--/----</div>
+        </div>
+        <button class="theme-toggle" id="themeToggle" title="Alternar modo escuro/claro" onclick="toggleTheme()">🌙</button>
+      </div>
+    </header>
+
+    <!-- ===================== REGISTRO ===================== -->
+    <section class="panel" id="panelRegistro">
+      <h2 class="panel-title"><span class="bar"></span> Registro do Recruta</h2>
+      <div class="registro-grid">
+        <div class="field-group">
+          <label for="recruitName">Nome do Recruta</label>
+          <input type="text" id="recruitName" placeholder="Ex: SD João da Silva" autocomplete="off">
+          <div class="field-hint" id="nameHint"></div>
+        </div>
+        <button class="btn btn-gold" onclick="startExam()">▶ Iniciar Exame</button>
+      </div>
+    </section>
+
+    <!-- ===================== PROGRESSO ===================== -->
+    <section class="panel hidden-section" id="panelProgresso">
+      <h2 class="panel-title"><span class="bar"></span> Progresso do Exame — <span id="progressoNome" style="color:var(--gold-bright);"></span></h2>
+      <div class="progress-meta">
+        <div class="meta-card">
+          <div class="meta-label">Etapa Atual</div>
+          <div class="meta-value" id="metaEtapaAtual">1 / 7</div>
+        </div>
+        <div class="meta-card">
+          <div class="meta-label">Etapas Restantes</div>
+          <div class="meta-value" id="metaEtapasRestantes">6</div>
+        </div>
+        <div class="meta-card">
+          <div class="meta-label">Tempo Restante</div>
+          <div class="meta-value" id="metaTempoRestante">10:50</div>
+        </div>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <div class="progress-percent" id="progressPercent">0% concluído</div>
+    </section>
+
+    <!-- ===================== ETAPAS ===================== -->
+    <section class="panel hidden-section" id="panelEtapas">
+      <h2 class="panel-title"><span class="bar"></span> Etapas do Exame</h2>
+      <div class="stages-grid" id="stagesGrid">
+
+        <!-- Etapa 1 -->
+        <div class="stage-card is-active" data-stage="0" id="stageCard0">
+          <div class="stage-head">
+            <div>
+              <div class="stage-index">ETAPA 01 / 07</div>
+              <div class="stage-name">150 Jump Jacks</div>
+            </div>
+            <div class="stage-status-tag tag-active" id="stageTag0">Ativa</div>
+          </div>
+          <div class="stage-points">Vale: <strong>1 ponto</strong> · Tempo: 07:30</div>
+          <div class="stage-timer-wrap">
+            <div class="esgotado-overlay" id="esgotado0"><span>⛔ TEMPO ESGOTADO</span></div>
+            <div class="stage-timer" id="timerDisplay0">07:30</div>
+          </div>
+          <div class="stage-controls">
+            <button class="btn btn-blue" id="btnStart0" onclick="startTimer(0)">▶ Iniciar</button>
+            <button class="btn btn-ghost" id="btnPause0" onclick="pauseTimer(0)" disabled>⏸ Pausar</button>
+            <button class="btn btn-ghost" id="btnReset0" onclick="resetTimer(0)">↺ Reiniciar</button>
+            <button class="btn btn-green btn-next" id="btnNext0" onclick="nextStage(0)">Próxima Etapa →</button>
+          </div>
+        </div>
+
+        <!-- Etapa 2 -->
+        <div class="stage-card is-locked" data-stage="1" id="stageCard1">
+          <div class="stage-head">
+            <div>
+              <div class="stage-index">ETAPA 02 / 07</div>
+              <div class="stage-name">Parkour 1</div>
+            </div>
+            <div class="stage-status-tag tag-locked" id="stageTag1">Bloqueada</div>
+          </div>
+          <div class="stage-points">Vale: <strong>0.5 ponto</strong> · Tempo: 00:25</div>
+          <div class="stage-timer-wrap">
+            <div class="esgotado-overlay" id="esgotado1"><span>⛔ TEMPO ESGOTADO</span></div>
+            <div class="stage-timer" id="timerDisplay1">00:25</div>
+          </div>
+          <div class="stage-controls">
+            <button class="btn btn-blue" id="btnStart1" onclick="startTimer(1)">▶ Iniciar</button>
+            <button class="btn btn-ghost" id="btnPause1" onclick="pauseTimer(1)" disabled>⏸ Pausar</button>
+            <button class="btn btn-ghost" id="btnReset1" onclick="resetTimer(1)">↺ Reiniciar</button>
+            <button class="btn btn-green btn-next" id="btnNext1" onclick="nextStage(1)">Próxima Etapa →</button>
+          </div>
+        </div>
+
+        <!-- Etapa 3 -->
+        <div class="stage-card is-locked" data-stage="2" id="stageCard2">
+          <div class="stage-head">
+            <div>
+              <div class="stage-index">ETAPA 03 / 07</div>
+              <div class="stage-name">Parkour 2</div>
+            </div>
+            <div class="stage-status-tag tag-locked" id="stageTag2">Bloqueada</div>
+          </div>
+          <div class="stage-points">Vale: <strong>0.5 ponto</strong> · Tempo: 00:25</div>
+          <div class="stage-timer-wrap">
+            <div class="esgotado-overlay" id="esgotado2"><span>⛔ TEMPO ESGOTADO</span></div>
+            <div class="stage-timer" id="timerDisplay2">00:25</div>
+          </div>
+          <div class="stage-controls">
+            <button class="btn btn-blue" id="btnStart2" onclick="startTimer(2)">▶ Iniciar</button>
+            <button class="btn btn-ghost" id="btnPause2" onclick="pauseTimer(2)" disabled>⏸ Pausar</button>
+            <button class="btn btn-ghost" id="btnReset2" onclick="resetTimer(2)">↺ Reiniciar</button>
+            <button class="btn btn-green btn-next" id="btnNext2" onclick="nextStage(2)">Próxima Etapa →</button>
+          </div>
+        </div>
+
+        <!-- Etapa 4 -->
+        <div class="stage-card is-locked" data-stage="3" id="stageCard3">
+          <div class="stage-head">
+            <div>
+              <div class="stage-index">ETAPA 04 / 07</div>
+              <div class="stage-name">Parkour 3</div>
+            </div>
+            <div class="stage-status-tag tag-locked" id="stageTag3">Bloqueada</div>
+          </div>
+          <div class="stage-points">Vale: <strong>0.5 ponto</strong> · Tempo: 00:30</div>
+          <div class="stage-timer-wrap">
+            <div class="esgotado-overlay" id="esgotado3"><span>⛔ TEMPO ESGOTADO</span></div>
+            <div class="stage-timer" id="timerDisplay3">00:30</div>
+          </div>
+          <div class="stage-controls">
+            <button class="btn btn-blue" id="btnStart3" onclick="startTimer(3)">▶ Iniciar</button>
+            <button class="btn btn-ghost" id="btnPause3" onclick="pauseTimer(3)" disabled>⏸ Pausar</button>
+            <button class="btn btn-ghost" id="btnReset3" onclick="resetTimer(3)">↺ Reiniciar</button>
+            <button class="btn btn-green btn-next" id="btnNext3" onclick="nextStage(3)">Próxima Etapa →</button>
+          </div>
+        </div>
+
+        <!-- Etapa 5 -->
+        <div class="stage-card is-locked" data-stage="4" id="stageCard4">
+          <div class="stage-head">
+            <div>
+              <div class="stage-index">ETAPA 05 / 07</div>
+              <div class="stage-name">Parkour 4</div>
+            </div>
+            <div class="stage-status-tag tag-locked" id="stageTag4">Bloqueada</div>
+          </div>
+          <div class="stage-points">Vale: <strong>0.5 ponto</strong> · Tempo: 00:30</div>
+          <div class="stage-timer-wrap">
+            <div class="esgotado-overlay" id="esgotado4"><span>⛔ TEMPO ESGOTADO</span></div>
+            <div class="stage-timer" id="timerDisplay4">00:30</div>
+          </div>
+          <div class="stage-controls">
+            <button class="btn btn-blue" id="btnStart4" onclick="startTimer(4)">▶ Iniciar</button>
+            <button class="btn btn-ghost" id="btnPause4" onclick="pauseTimer(4)" disabled>⏸ Pausar</button>
+            <button class="btn btn-ghost" id="btnReset4" onclick="resetTimer(4)">↺ Reiniciar</button>
+            <button class="btn btn-green btn-next" id="btnNext4" onclick="nextStage(4)">Próxima Etapa →</button>
+          </div>
+        </div>
+
+        <!-- Etapa 6 -->
+        <div class="stage-card is-locked" data-stage="5" id="stageCard5">
+          <div class="stage-head">
+            <div>
+              <div class="stage-index">ETAPA 06 / 07</div>
+              <div class="stage-name">Parkour 5</div>
+            </div>
+            <div class="stage-status-tag tag-locked" id="stageTag5">Bloqueada</div>
+          </div>
+          <div class="stage-points">Vale: <strong>0.5 ponto</strong> · Tempo: 01:10</div>
+          <div class="stage-timer-wrap">
+            <div class="esgotado-overlay" id="esgotado5"><span>⛔ TEMPO ESGOTADO</span></div>
+            <div class="stage-timer" id="timerDisplay5">01:10</div>
+          </div>
+          <div class="stage-controls">
+            <button class="btn btn-blue" id="btnStart5" onclick="startTimer(5)">▶ Iniciar</button>
+            <button class="btn btn-ghost" id="btnPause5" onclick="pauseTimer(5)" disabled>⏸ Pausar</button>
+            <button class="btn btn-ghost" id="btnReset5" onclick="resetTimer(5)">↺ Reiniciar</button>
+            <button class="btn btn-green btn-next" id="btnNext5" onclick="nextStage(5)">Próxima Etapa →</button>
+          </div>
+        </div>
+
+        <!-- Etapa 7 -->
+        <div class="stage-card is-locked" data-stage="6" id="stageCard6">
+          <div class="stage-head">
+            <div>
+              <div class="stage-index">ETAPA 07 / 07</div>
+              <div class="stage-name">Torre</div>
+            </div>
+            <div class="stage-status-tag tag-locked" id="stageTag6">Bloqueada</div>
+          </div>
+          <div class="stage-points">Avaliação técnica · Tempo: 00:20</div>
+          <div class="stage-timer-wrap">
+            <div class="esgotado-overlay" id="esgotado6"><span>⛔ TEMPO ESGOTADO</span></div>
+            <div class="stage-timer" id="timerDisplay6">00:20</div>
+          </div>
+          <div class="stage-controls">
+            <button class="btn btn-blue" id="btnStart6" onclick="startTimer(6)">▶ Iniciar</button>
+            <button class="btn btn-ghost" id="btnPause6" onclick="pauseTimer(6)" disabled>⏸ Pausar</button>
+            <button class="btn btn-ghost" id="btnReset6" onclick="resetTimer(6)">↺ Reiniciar</button>
+            <button class="btn btn-green btn-next" id="btnNext6" onclick="nextStage(6)">Finalizar Exame ✓</button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ===================== PONTUAÇÃO ===================== -->
+    <section class="panel hidden-section" id="panelPontuacao">
+      <h2 class="panel-title"><span class="bar"></span> Pontuação</h2>
+      <div class="score-grid">
+        <button class="btn btn-green score-btn" onclick="addScore(1)">+1</button>
+        <button class="btn btn-green score-btn" onclick="addScore(0.5)">+0.5</button>
+        <button class="btn btn-green score-btn" onclick="addScore(0.3)">+0.3</button>
+        <button class="btn btn-ghost score-btn" onclick="addScore(0)">0</button>
+        <button class="btn btn-red score-btn" onclick="resetScore()">Zerar</button>
+      </div>
+      <div class="score-total-box">
+        <div>
+          <div class="score-total-label">Pontuação Total</div>
+          <div class="score-total-value" id="scoreTotal">0.0</div>
+        </div>
+        <div style="text-align:right;">
+          <div class="score-total-label">Registros</div>
+          <div class="meta-value" id="scoreCount" style="font-size:18px;">0</div>
+        </div>
+      </div>
+      <div class="score-log" id="scoreLog"></div>
+    </section>
+
+    <!-- ===================== RESULTADO FINAL ===================== -->
+    <section class="panel hidden-section" id="panelResultado">
+      <div class="result-banner">
+        <span class="icon">🏅</span>
+        <h2>Exame Concluído</h2>
+        <p>Resultado final consolidado do recruta <strong id="resultNome" style="color:var(--gold-bright);"></strong></p>
+        <div class="result-stats">
+          <div class="meta-card">
+            <div class="meta-label">Pontuação Final</div>
+            <div class="meta-value" id="resultScore">0.0</div>
+          </div>
+          <div class="meta-card">
+            <div class="meta-label">Etapas Concluídas</div>
+            <div class="meta-value">7 / 7</div>
+          </div>
+          <div class="meta-card">
+            <div class="meta-label">Encerrado em</div>
+            <div class="meta-value" id="resultHora">--:--:--</div>
+          </div>
+        </div>
+        <button class="btn btn-gold" onclick="resetExam()">↺ Novo Exame</button>
+      </div>
+    </section>
+
+    <footer class="command-footer">
+      <div class="divider"></div>
+      © 2026 1º BFEsp — Sistema Oficial de Exame Básico
+    </footer>
+
+  </div>
+
+<script>
+  /* ============================================================
+     CONFIGURAÇÃO DAS ETAPAS
+     ============================================================ */
+  const stages = [
+    { name: "150 Jump Jacks", duration: 450, points: 1.0 },
+    { name: "Parkour 1",      duration: 25,  points: 0.5 },
+    { name: "Parkour 2",      duration: 25,  points: 0.5 },
+    { name: "Parkour 3",      duration: 30,  points: 0.5 },
+    { name: "Parkour 4",      duration: 30,  points: 0.5 },
+    { name: "Parkour 5",      duration: 70,  points: 0.5 },
+    { name: "Torre",          duration: 20,  points: null }
+  ];
+
+  const totalStages = stages.length;
+  const totalDuration = stages.reduce((sum, s) => sum + s.duration, 0);
+
+  /* estado em memória de cada etapa */
+  const stageState = stages.map(s => ({
+    remaining: s.duration,
+    status: "locked",      // locked | active | running | paused | esgotado | completed
+    interval: null
+  }));
+  stageState[0].status = "active";
+
+  let currentStageIndex = 0;
+  let recruitName = "";
+  let totalScore = 0;
+  let scoreEntries = 0;
+  let examStartedAt = null;
+
+  /* ============================================================
+     UTILITÁRIOS
+     ============================================================ */
+  function formatTime(totalSeconds){
+    const m = Math.floor(totalSeconds / 60).toString().padStart(2, "0");
+    const s = Math.floor(totalSeconds % 60).toString().padStart(2, "0");
+    return m + ":" + s;
+  }
+
+  function pad(n){ return n.toString().padStart(2, "0"); }
+
+  /* ============================================================
+     RELÓGIO E DATA EM TEMPO REAL
+     ============================================================ */
+  function updateClock(){
+    const now = new Date();
+    const time = pad(now.getHours()) + ":" + pad(now.getMinutes()) + ":" + pad(now.getSeconds());
+    const date = pad(now.getDate()) + "/" + pad(now.getMonth() + 1) + "/" + now.getFullYear();
+    document.getElementById("clockTime").textContent = time;
+    document.getElementById("clockDate").textContent = date;
+  }
+  setInterval(updateClock, 1000);
+  updateClock();
+
+  /* ============================================================
+     TELA DE CARREGAMENTO
+     ============================================================ */
+  window.addEventListener("load", () => {
+    setTimeout(() => {
+      document.getElementById("loadingScreen").classList.add("hidden");
+    }, 1600);
+  });
+
+  /* ============================================================
+     MODO ESCURO / CLARO
+     ============================================================ */
+  function toggleTheme(){
+    const body = document.body;
+    const btn = document.getElementById("themeToggle");
+    if(body.getAttribute("data-theme") === "tatico"){
+      body.setAttribute("data-theme", "claro");
+      btn.textContent = "☀️";
+    } else {
+      body.setAttribute("data-theme", "tatico");
+      btn.textContent = "🌙";
+    }
+  }
+
+  /* ============================================================
+     ÁUDIO — BEEP TÁTICO (sem arquivos externos)
+     ============================================================ */
+  function playBeep(times){
+    times = times || 3;
+    let count = 0;
+    function tone(){
+      try{
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "square";
+        osc.frequency.value = 920;
+        gain.gain.setValueAtTime(0.001, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.35, ctx.currentTime + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.42);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.45);
+      }catch(e){ /* contexto de áudio indisponível */ }
+      count++;
+      if(count < times){ setTimeout(tone, 480); }
+    }
+    tone();
+  }
+
+  function vibrateDevice(){
+    if(navigator.vibrate){
+      navigator.vibrate([260, 120, 260, 120, 260]);
+    }
+  }
+
+  /* ============================================================
+     INÍCIO DO EXAME
+     ============================================================ */
+  function startExam(){
+    const input = document.getElementById("recruitName");
+    const hint = document.getElementById("nameHint");
+    const name = input.value.trim();
+
+    if(name.length < 2){
+      hint.textContent = "Informe o nome completo do recruta para prosseguir.";
+      input.focus();
+      return;
+    }
+    hint.textContent = "";
+    recruitName = name;
+    examStartedAt = new Date();
+
+    document.getElementById("progressoNome").textContent = recruitName;
+    document.getElementById("panelRegistro").classList.add("hidden-section");
+    document.getElementById("panelProgresso").classList.remove("hidden-section");
+    document.getElementById("panelEtapas").classList.remove("hidden-section");
+    document.getElementById("panelPontuacao").classList.remove("hidden-section");
+
+    document.getElementById("panelEtapas").scrollIntoView({ behavior: "smooth", block: "start" });
+    updateProgressUI();
+  }
+
+  /* ============================================================
+     CONTROLE DE TIMERS POR ETAPA
+     ============================================================ */
+  function startTimer(index){
+    const st = stageState[index];
+    if(st.status === "locked" || st.status === "completed") return;
+    if(st.interval) return;
+
+    document.getElementById("esgotado" + index).classList.remove("show");
+    document.getElementById("stageCard" + index).classList.remove("alert-flash");
+
+    st.status = "running";
+    updateStageTag(index);
+    setButtonsState(index);
+
+    st.interval = setInterval(() => {
+      st.remaining--;
+      renderTimer(index);
+
+      if(st.remaining <= 0){
+        clearInterval(st.interval);
+        st.interval = null;
+        st.remaining = 0;
+        st.status = "esgotado";
+        renderTimer(index);
+        updateStageTag(index);
+        setButtonsState(index);
+        triggerTimeUpEffects(index);
+      }
+
+      updateProgressUI();
+    }, 1000);
+  }
+
+  function pauseTimer(index){
+    const st = stageState[index];
+    if(!st.interval) return;
+    clearInterval(st.interval);
+    st.interval = null;
+    st.status = "paused";
+    updateStageTag(index);
+    setButtonsState(index);
+  }
+
+  function resetTimer(index){
+    const st = stageState[index];
+    if(st.interval){
+      clearInterval(st.interval);
+      st.interval = null;
+    }
+    st.remaining = stages[index].duration;
+    st.status = (index === currentStageIndex) ? "active" : st.status;
+    document.getElementById("esgotado" + index).classList.remove("show");
+    document.getElementById("stageCard" + index).classList.remove("alert-flash");
+    renderTimer(index);
+    updateStageTag(index);
+    setButtonsState(index);
+    updateProgressUI();
+  }
+
+  function renderTimer(index){
+    const display = document.getElementById("timerDisplay" + index);
+    display.textContent = formatTime(stageState[index].remaining);
+    if(stageState[index].remaining <= 10 && stageState[index].remaining > 0){
+      display.classList.add("warning");
+    } else {
+      display.classList.remove("warning");
+    }
+  }
+
+  function triggerTimeUpEffects(index){
+    document.getElementById("esgotado" + index).classList.add("show");
+    document.getElementById("stageCard" + index).classList.add("alert-flash");
+    playBeep(3);
+    vibrateDevice();
+  }
+
+  function updateStageTag(index){
+    const tag = document.getElementById("stageTag" + index);
+    const map = {
+      locked:    ["Bloqueada",   "tag-locked"],
+      active:    ["Ativa",       "tag-active"],
+      running:   ["Em Execução", "tag-active"],
+      paused:    ["Pausada",     "tag-paused"],
+      esgotado:  ["Esgotada",    "tag-esgotado"],
+      completed: ["Concluída",   "tag-completed"]
+    };
+    const [label, cls] = map[stageState[index].status] || map.locked;
+    tag.textContent = label;
+    tag.className = "stage-status-tag " + cls;
+  }
+
+  function setButtonsState(index){
+    const st = stageState[index];
+    const btnStart = document.getElementById("btnStart" + index);
+    const btnPause = document.getElementById("btnPause" + index);
+    const btnReset = document.getElementById("btnReset" + index);
+    const btnNext  = document.getElementById("btnNext" + index);
+
+    const locked = st.status === "locked";
+    const completed = st.status === "completed";
+
+    btnStart.disabled = locked || completed || st.status === "running";
+    btnPause.disabled = locked || completed || st.status !== "running";
+    btnReset.disabled = locked || completed;
+    btnNext.disabled  = locked || completed;
+  }
+
+  /* ============================================================
+     AVANÇO ENTRE ETAPAS
+     ============================================================ */
+  function nextStage(index){
+    if(index !== currentStageIndex) return;
+    const st = stageState[index];
+
+    if(st.interval){
+      clearInterval(st.interval);
+      st.interval = null;
+    }
+    st.status = "completed";
+    document.getElementById("esgotado" + index).classList.remove("show");
+    document.getElementById("stageCard" + index).classList.remove("alert-flash");
+    document.getElementById("stageCard" + index).classList.remove("is-active");
+    document.getElementById("stageCard" + index).classList.add("is-completed");
+    updateStageTag(index);
+    setButtonsState(index);
+
+    if(index === totalStages - 1){
+      finishExam();
+      return;
+    }
+
+    currentStageIndex = index + 1;
+    const nextSt = stageState[currentStageIndex];
+    nextSt.status = "active";
+    document.getElementById("stageCard" + currentStageIndex).classList.remove("is-locked");
+    document.getElementById("stageCard" + currentStageIndex).classList.add("is-active");
+    updateStageTag(currentStageIndex);
+    setButtonsState(currentStageIndex);
+
+    updateProgressUI();
+    document.getElementById("stageCard" + currentStageIndex).scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
+  /* ============================================================
+     PROGRESSO GERAL
+     ============================================================ */
+  function updateProgressUI(){
+    const completedCount = stageState.filter(s => s.status === "completed").length;
+    const remainingCount = totalStages - completedCount;
+
+    document.getElementById("metaEtapaAtual").textContent =
+      (currentStageIndex + 1) + " / " + totalStages + " — " + stages[currentStageIndex].name;
+    document.getElementById("metaEtapasRestantes").textContent = remainingCount;
+
+    let secondsLeft = stageState[currentStageIndex].remaining;
+    for(let i = currentStageIndex + 1; i < totalStages; i++){
+      secondsLeft += stages[i].duration;
+    }
+    document.getElementById("metaTempoRestante").textContent = formatTime(secondsLeft);
+
+    const elapsedFraction = (stages[currentStageIndex].duration - stageState[currentStageIndex].remaining) / stages[currentStageIndex].duration;
+    const progressValue = ((completedCount + (stateIsTerminal(currentStageIndex) ? 1 : Math.max(0, elapsedFraction))) / totalStages) * 100;
+    const clamped = Math.min(100, Math.max(0, progressValue));
+
+    document.getElementById("progressFill").style.width = clamped + "%";
+    document.getElementById("progressPercent").textContent = Math.round(clamped) + "% concluído";
+  }
+
+  function stateIsTerminal(index){
+    return stageState[index].status === "completed";
+  }
+
+  /* ============================================================
+     PONTUAÇÃO
+     ============================================================ */
+  function addScore(points){
+    totalScore += points;
+    scoreEntries++;
+    renderScore();
+    logScoreEntry(points);
+  }
+
+  function resetScore(){
+    totalScore = 0;
+    scoreEntries = 0;
+    document.getElementById("scoreLog").innerHTML = "";
+    renderScore();
+  }
+
+  function renderScore(){
+    const el = document.getElementById("scoreTotal");
+    el.textContent = totalScore.toFixed(1);
+    el.classList.remove("bump");
+    void el.offsetWidth;
+    el.classList.add("bump");
+    document.getElementById("scoreCount").textContent = scoreEntries;
+  }
+
+  function logScoreEntry(points){
+    const log = document.getElementById("scoreLog");
+    const item = document.createElement("div");
+    item.className = "score-log-item";
+    const now = new Date();
+    const time = pad(now.getHours()) + ":" + pad(now.getMinutes()) + ":" + pad(now.getSeconds());
+    item.innerHTML = "<span>" + time + " — Etapa " + (currentStageIndex + 1) + ": " + stages[currentStageIndex].name + "</span><span>+" + points.toFixed(1) + "</span>";
+    log.prepend(item);
+  }
+
+  /* ============================================================
+     FINALIZAÇÃO DO EXAME
+     ============================================================ */
+  function finishExam(){
+    document.getElementById("panelResultado").classList.remove("hidden-section");
+    document.getElementById("resultNome").textContent = recruitName;
+    document.getElementById("resultScore").textContent = totalScore.toFixed(1);
+    const now = new Date();
+    document.getElementById("resultHora").textContent = pad(now.getHours()) + ":" + pad(now.getMinutes()) + ":" + pad(now.getSeconds());
+    document.getElementById("progressFill").style.width = "100%";
+    document.getElementById("progressPercent").textContent = "100% concluído";
+    document.getElementById("panelResultado").scrollIntoView({ behavior: "smooth", block: "start" });
+    playBeep(2);
+  }
+
+  function resetExam(){
+    stages.forEach((s, i) => {
+      const st = stageState[i];
+      if(st.interval){ clearInterval(st.interval); }
+      st.remaining = s.duration;
+      st.status = i === 0 ? "active" : "locked";
+      st.interval = null;
+
+      const card = document.getElementById("stageCard" + i);
+      card.classList.remove("is-active", "is-completed", "alert-flash");
+      card.classList.add(i === 0 ? "is-active" : "is-locked");
+      document.getElementById("esgotado" + i).classList.remove("show");
+      renderTimer(i);
+      updateStageTag(i);
+      setButtonsState(i);
+    });
+
+    currentStageIndex = 0;
+    totalScore = 0;
+    scoreEntries = 0;
+    recruitName = "";
+    document.getElementById("scoreLog").innerHTML = "";
+    renderScore();
+
+    document.getElementById("recruitName").value = "";
+    document.getElementById("panelResultado").classList.add("hidden-section");
+    document.getElementById("panelProgresso").classList.add("hidden-section");
+    document.getElementById("panelEtapas").classList.add("hidden-section");
+    document.getElementById("panelPontuacao").classList.add("hidden-section");
+    document.getElementById("panelRegistro").classList.remove("hidden-section");
+    document.getElementById("panelRegistro").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  /* ============================================================
+     INICIALIZAÇÃO
+     ============================================================ */
+  document.addEventListener("DOMContentLoaded", () => {
+    stages.forEach((s, i) => {
+      renderTimer(i);
+      updateStageTag(i);
+      setButtonsState(i);
+    });
+    renderScore();
+  });
+</script>
+</body>
+</html>
