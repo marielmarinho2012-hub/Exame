@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>1º BFEsp — Sistema de Exame Básico</title>
+<title>1º BFEsp — Manual do Oficial Avaliador</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
@@ -61,7 +61,7 @@
     --bg-base:#eceae3;
     --bg-graphite:#ffffff;
     --bg-graphite-2:#f4f2ec;
-    --bg-card:rgba(255,255,255,0.72);
+    --bg-card:rgba(255,255,255,0.74);
     --bg-card-solid:#ffffff;
     --glass-border:rgba(140,108,15,0.30);
     --glass-border-strong:rgba(140,108,15,0.55);
@@ -71,7 +71,6 @@
   }
 
   *,*::before,*::after{ box-sizing:border-box; }
-
   html{ scroll-behavior:smooth; }
 
   body{
@@ -90,7 +89,6 @@
     position:relative;
   }
 
-  /* textura tática de fundo */
   body::before{
     content:"";
     position:fixed;
@@ -106,12 +104,7 @@
   }
 
   ::selection{ background:var(--gold-soft); color:var(--gold-bright); }
-
-  :focus-visible{
-    outline:2px solid var(--gold-bright);
-    outline-offset:3px;
-    border-radius:4px;
-  }
+  :focus-visible{ outline:2px solid var(--gold-bright); outline-offset:3px; border-radius:4px; }
 
   ::-webkit-scrollbar{ width:10px; height:10px; }
   ::-webkit-scrollbar-track{ background:var(--bg-base); }
@@ -122,539 +115,291 @@
      TELA DE CARREGAMENTO
      ============================================================ */
   #loadingScreen{
-    position:fixed;
-    inset:0;
-    z-index:999;
+    position:fixed; inset:0; z-index:999;
     background:radial-gradient(ellipse at center, #141416 0%, #070708 100%);
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    justify-content:center;
-    gap:22px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:22px;
     transition:opacity 0.7s var(--ease), visibility 0.7s var(--ease);
   }
-  #loadingScreen.hidden{
-    opacity:0;
-    visibility:hidden;
-    pointer-events:none;
-  }
-  .loading-emblem{
-    font-size:54px;
-    filter:drop-shadow(0 0 18px var(--gold-glow));
-    animation:pulseEmblem 1.8s ease-in-out infinite;
-  }
-  @keyframes pulseEmblem{
-    0%,100%{ transform:scale(1); opacity:0.85; }
-    50%{ transform:scale(1.08); opacity:1; }
-  }
-  .loading-title{
-    font-family:var(--font-display);
-    letter-spacing:0.32em;
-    font-size:13px;
-    color:var(--gold-bright);
-    text-transform:uppercase;
-  }
-  .loading-bar-track{
-    width:240px;
-    height:4px;
-    background:rgba(255,255,255,0.08);
-    border-radius:4px;
-    overflow:hidden;
-  }
-  .loading-bar-fill{
-    height:100%;
-    width:0%;
-    background:linear-gradient(90deg, var(--gold), var(--gold-bright));
-    border-radius:4px;
-    animation:loadFill 1.6s var(--ease) forwards;
-    box-shadow:0 0 12px var(--gold-glow);
-  }
-  @keyframes loadFill{
-    0%{ width:0%; }
-    100%{ width:100%; }
-  }
-  .loading-sub{
-    font-family:var(--font-mono);
-    font-size:11px;
-    letter-spacing:0.18em;
-    color:var(--text-muted);
-    text-transform:uppercase;
-  }
+  #loadingScreen.hidden{ opacity:0; visibility:hidden; pointer-events:none; }
+  .loading-emblem{ font-size:54px; filter:drop-shadow(0 0 18px var(--gold-glow)); animation:pulseEmblem 1.8s ease-in-out infinite; }
+  @keyframes pulseEmblem{ 0%,100%{ transform:scale(1); opacity:0.85; } 50%{ transform:scale(1.08); opacity:1; } }
+  .loading-title{ font-family:var(--font-display); letter-spacing:0.32em; font-size:13px; color:var(--gold-bright); text-transform:uppercase; }
+  .loading-bar-track{ width:240px; height:4px; background:rgba(255,255,255,0.08); border-radius:4px; overflow:hidden; }
+  .loading-bar-fill{ height:100%; width:0%; background:linear-gradient(90deg, var(--gold), var(--gold-bright)); border-radius:4px; animation:loadFill 1.6s var(--ease) forwards; box-shadow:0 0 12px var(--gold-glow); }
+  @keyframes loadFill{ 0%{ width:0%; } 100%{ width:100%; } }
+  .loading-sub{ font-family:var(--font-mono); font-size:11px; letter-spacing:0.18em; color:var(--text-muted); text-transform:uppercase; }
 
   /* ============================================================
      LAYOUT GERAL
      ============================================================ */
-  .app-shell{
-    position:relative;
-    z-index:1;
-    max-width:1180px;
-    margin:0 auto;
-    padding:18px 20px 60px;
-  }
+  .app-shell{ position:relative; z-index:1; max-width:1180px; margin:0 auto; padding:18px 20px 60px; }
 
   /* ============================================================
      CABEÇALHO
      ============================================================ */
   header.command-header{
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    gap:18px;
-    flex-wrap:wrap;
-    padding:18px 24px;
-    margin-bottom:26px;
-    border-radius:var(--radius-lg);
-    background:var(--bg-card);
-    backdrop-filter:blur(18px);
-    -webkit-backdrop-filter:blur(18px);
-    border:1px solid var(--glass-border);
-    box-shadow:var(--shadow-soft);
+    display:flex; align-items:center; justify-content:space-between; gap:18px; flex-wrap:wrap;
+    padding:18px 24px; margin-bottom:26px; border-radius:var(--radius-lg);
+    background:var(--bg-card); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px);
+    border:1px solid var(--glass-border); box-shadow:var(--shadow-soft);
     animation:fadeSlideDown 0.7s var(--ease);
+    position:relative; overflow:hidden;
   }
-  @keyframes fadeSlideDown{
-    from{ opacity:0; transform:translateY(-16px); }
-    to{ opacity:1; transform:translateY(0); }
+  @keyframes fadeSlideDown{ from{ opacity:0; transform:translateY(-16px); } to{ opacity:1; transform:translateY(0); } }
+
+  .stamp-restrito{
+    position:absolute;
+    top:14px; right:-46px;
+    transform:rotate(28deg);
+    background:rgba(230,57,70,0.14);
+    border:1.5px solid var(--red-bright);
+    color:var(--red-bright);
+    font-family:var(--font-mono);
+    font-size:10px;
+    letter-spacing:0.18em;
+    padding:4px 56px;
+    text-transform:uppercase;
+    pointer-events:none;
+    opacity:0.85;
   }
 
-  .header-left{
-    display:flex;
-    align-items:center;
-    gap:16px;
-    min-width:0;
-  }
+  .header-left{ display:flex; align-items:center; gap:16px; min-width:0; }
 
   .logo-slot{
-    width:58px;
-    height:58px;
-    flex-shrink:0;
-    border-radius:50%;
+    width:58px; height:58px; flex-shrink:0; border-radius:50%;
     border:2px solid var(--glass-border-strong);
     background:radial-gradient(circle at 35% 30%, rgba(231,196,78,0.18), rgba(0,0,0,0.4));
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    overflow:hidden;
+    display:flex; align-items:center; justify-content:center; overflow:hidden;
     box-shadow:0 0 0 4px rgba(201,162,39,0.06), var(--shadow-soft);
     position:relative;
   }
-  .logo-slot img{
-    width:100%;
-    height:100%;
-    object-fit:cover;
-  }
-  .logo-slot .logo-fallback{
-    display:none;
-    font-size:26px;
-    color:var(--gold-bright);
-  }
+  .logo-slot img{ width:100%; height:100%; object-fit:cover; }
+  .logo-slot .logo-fallback{ display:none; font-size:26px; color:var(--gold-bright); }
 
   .header-titles h1{
-    margin:0;
-    font-family:var(--font-display);
-    font-weight:700;
-    font-size:clamp(20px,3vw,28px);
-    letter-spacing:0.04em;
-    color:var(--text-primary);
-    display:flex;
-    align-items:center;
-    gap:10px;
+    margin:0; font-family:var(--font-display); font-weight:700; font-size:clamp(19px,3vw,26px);
+    letter-spacing:0.04em; color:var(--text-primary); display:flex; align-items:center; gap:10px;
   }
-  .header-titles h1 .shield{
-    filter:drop-shadow(0 0 10px var(--gold-glow));
-  }
-  .header-titles .system-name{
-    margin:2px 0 0;
-    font-size:13px;
-    font-weight:600;
-    letter-spacing:0.12em;
-    text-transform:uppercase;
-    color:var(--gold-bright);
-  }
-  .header-titles .motto{
-    margin:6px 0 0;
-    font-size:11px;
-    letter-spacing:0.22em;
-    text-transform:uppercase;
-    color:var(--text-muted);
-    font-family:var(--font-mono);
-  }
+  .header-titles h1 .shield{ filter:drop-shadow(0 0 10px var(--gold-glow)); }
+  .header-titles .system-name{ margin:2px 0 0; font-size:12px; font-weight:600; letter-spacing:0.1em; text-transform:uppercase; color:var(--gold-bright); }
+  .header-titles .motto{ margin:6px 0 0; font-size:10.5px; letter-spacing:0.2em; text-transform:uppercase; color:var(--text-muted); font-family:var(--font-mono); }
 
-  .header-right{
-    display:flex;
-    align-items:center;
-    gap:18px;
-  }
+  .header-right{ display:flex; align-items:center; gap:18px; }
 
-  .clock-block{
-    text-align:right;
-    line-height:1.2;
-  }
-  .clock-time{
-    font-family:var(--font-mono);
-    font-size:22px;
-    color:var(--gold-bright);
-    letter-spacing:0.06em;
-    text-shadow:0 0 14px rgba(231,196,78,0.25);
-  }
-  .clock-date{
-    font-size:11px;
-    color:var(--text-muted);
-    letter-spacing:0.1em;
-    text-transform:uppercase;
-  }
+  .clock-block{ text-align:right; line-height:1.2; }
+  .clock-time{ font-family:var(--font-mono); font-size:22px; color:var(--gold-bright); letter-spacing:0.06em; text-shadow:0 0 14px rgba(231,196,78,0.25); }
+  .clock-date{ font-size:11px; color:var(--text-muted); letter-spacing:0.1em; text-transform:uppercase; }
 
   .theme-toggle{
-    width:42px;
-    height:42px;
-    border-radius:50%;
-    border:1px solid var(--glass-border);
-    background:rgba(255,255,255,0.04);
-    color:var(--gold-bright);
-    font-size:18px;
-    cursor:pointer;
-    display:flex;
-    align-items:center;
-    justify-content:center;
+    width:42px; height:42px; border-radius:50%; border:1px solid var(--glass-border);
+    background:rgba(255,255,255,0.04); color:var(--gold-bright); font-size:18px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
     transition:transform 0.3s var(--ease), background 0.3s var(--ease), box-shadow 0.3s var(--ease);
   }
-  .theme-toggle:hover{
-    transform:scale(1.08) rotate(12deg);
-    background:var(--gold-soft);
-    box-shadow:var(--shadow-gold);
-  }
+  .theme-toggle:hover{ transform:scale(1.08) rotate(12deg); background:var(--gold-soft); box-shadow:var(--shadow-gold); }
 
   /* ============================================================
      CARTÕES / GLASSMORPHISM BASE
      ============================================================ */
   .panel{
-    background:var(--bg-card);
-    backdrop-filter:blur(16px);
-    -webkit-backdrop-filter:blur(16px);
-    border:1px solid var(--glass-border);
-    border-radius:var(--radius-lg);
-    box-shadow:var(--shadow-soft);
-    padding:26px;
-    margin-bottom:24px;
-    position:relative;
-    overflow:hidden;
+    background:var(--bg-card); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+    border:1px solid var(--glass-border); border-radius:var(--radius-lg); box-shadow:var(--shadow-soft);
+    padding:26px; margin-bottom:24px; position:relative; overflow:hidden;
     animation:fadeUp 0.6s var(--ease) both;
   }
-  .panel::before{
-    content:"";
-    position:absolute;
-    top:0; left:0; right:0;
-    height:1px;
-    background:linear-gradient(90deg, transparent, var(--glass-border-strong), transparent);
-  }
-  @keyframes fadeUp{
-    from{ opacity:0; transform:translateY(18px); }
-    to{ opacity:1; transform:translateY(0); }
-  }
+  .panel::before{ content:""; position:absolute; top:0; left:0; right:0; height:1px; background:linear-gradient(90deg, transparent, var(--glass-border-strong), transparent); }
+  @keyframes fadeUp{ from{ opacity:0; transform:translateY(18px); } to{ opacity:1; transform:translateY(0); } }
 
-  .panel-title{
-    display:flex;
-    align-items:center;
-    gap:10px;
-    margin:0 0 18px;
-    font-family:var(--font-display);
-    font-size:16px;
-    letter-spacing:0.14em;
-    text-transform:uppercase;
-    color:var(--text-primary);
-  }
-  .panel-title .bar{
-    width:4px;
-    height:18px;
-    border-radius:3px;
-    background:linear-gradient(180deg, var(--gold-bright), var(--gold));
-    box-shadow:0 0 10px var(--gold-glow);
-  }
+  .panel-title{ display:flex; align-items:center; gap:10px; margin:0 0 18px; font-family:var(--font-display); font-size:16px; letter-spacing:0.14em; text-transform:uppercase; color:var(--text-primary); }
+  .panel-title .bar{ width:4px; height:18px; border-radius:3px; background:linear-gradient(180deg, var(--gold-bright), var(--gold)); box-shadow:0 0 10px var(--gold-glow); }
+  .panel-sub{ font-size:12.5px; color:var(--text-secondary); margin:-10px 0 18px; line-height:1.5; }
 
   .hidden-section{ display:none !important; }
 
   /* ============================================================
-     FORMULÁRIO DE REGISTRO
+     PRANCHETA / CLIPBOARD
      ============================================================ */
-  .registro-grid{
-    display:flex;
-    gap:16px;
-    flex-wrap:wrap;
-    align-items:flex-end;
+  .clipboard{
+    position:relative;
+    padding-top:30px;
   }
-  .field-group{
-    flex:1 1 260px;
-    display:flex;
-    flex-direction:column;
-    gap:8px;
+  .clipboard-clip{
+    position:absolute;
+    top:-22px; left:50%; transform:translateX(-50%);
+    width:140px; height:46px;
+    background:linear-gradient(180deg, #3a3a3e, #1c1c1f);
+    border:1px solid rgba(255,255,255,0.12);
+    border-radius:10px;
+    box-shadow:var(--shadow-soft), inset 0 1px 0 rgba(255,255,255,0.08);
+    z-index:2;
   }
-  .field-group label{
-    font-size:12px;
-    letter-spacing:0.14em;
-    text-transform:uppercase;
-    color:var(--text-secondary);
-    font-weight:600;
+  .clipboard-clip::before{
+    content:"";
+    position:absolute;
+    top:16px; left:50%; transform:translateX(-50%);
+    width:104px; height:13px;
+    border-radius:6px;
+    background:linear-gradient(180deg, var(--gold-bright), var(--gold));
+    box-shadow:0 2px 8px rgba(0,0,0,0.4);
   }
-  .field-group input{
-    background:rgba(255,255,255,0.04);
-    border:1px solid var(--glass-border);
-    border-radius:var(--radius-sm);
-    padding:13px 16px;
-    color:var(--text-primary);
-    font-family:var(--font-body);
-    font-size:16px;
-    font-weight:600;
-    letter-spacing:0.03em;
+  .clipboard-rivet{
+    position:absolute; top:-30px; width:9px; height:9px; border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, var(--gold-bright), var(--gold) 60%, #6b5414);
+    box-shadow:0 1px 3px rgba(0,0,0,0.5);
+  }
+  .clipboard-rivet.left{ left:calc(50% - 90px); }
+  .clipboard-rivet.right{ left:calc(50% + 81px); }
+
+  /* ============================================================
+     FORMULÁRIOS
+     ============================================================ */
+  .registro-grid{ display:flex; gap:16px; flex-wrap:wrap; align-items:flex-end; }
+  .field-group{ flex:1 1 220px; display:flex; flex-direction:column; gap:8px; }
+  .field-group label{ font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--text-secondary); font-weight:600; }
+  .field-group input, .field-group select{
+    background:rgba(255,255,255,0.04); border:1px solid var(--glass-border); border-radius:var(--radius-sm);
+    padding:13px 16px; color:var(--text-primary); font-family:var(--font-body); font-size:16px; font-weight:600; letter-spacing:0.03em;
     transition:border-color 0.25s var(--ease), box-shadow 0.25s var(--ease), background 0.25s var(--ease);
   }
+  .field-group select{ cursor:pointer; }
+  .field-group select option{ background:var(--bg-card-solid); color:var(--text-primary); }
   .field-group input::placeholder{ color:var(--text-muted); font-weight:500; }
-  .field-group input:focus{
-    border-color:var(--gold-bright);
-    box-shadow:0 0 0 3px rgba(231,196,78,0.14);
-    background:rgba(255,255,255,0.06);
-    outline:none;
+  .field-group input:focus, .field-group select:focus{
+    border-color:var(--gold-bright); box-shadow:0 0 0 3px rgba(231,196,78,0.14); background:rgba(255,255,255,0.06); outline:none;
   }
-  .field-hint{
-    font-size:11px;
-    color:var(--red);
-    min-height:14px;
-    letter-spacing:0.03em;
-  }
+  .field-hint{ font-size:11px; color:var(--red); min-height:14px; letter-spacing:0.03em; }
 
   /* ============================================================
      BOTÕES
      ============================================================ */
   .btn{
-    position:relative;
-    overflow:hidden;
-    border:none;
-    border-radius:var(--radius-sm);
-    cursor:pointer;
-    font-family:var(--font-body);
-    font-weight:700;
-    letter-spacing:0.05em;
-    text-transform:uppercase;
-    font-size:13px;
-    padding:13px 22px;
-    display:inline-flex;
-    align-items:center;
-    justify-content:center;
-    gap:8px;
+    position:relative; overflow:hidden; border:none; border-radius:var(--radius-sm); cursor:pointer;
+    font-family:var(--font-body); font-weight:700; letter-spacing:0.05em; text-transform:uppercase; font-size:13px;
+    padding:13px 22px; display:inline-flex; align-items:center; justify-content:center; gap:8px;
     transition:transform 0.18s var(--ease), box-shadow 0.25s var(--ease), filter 0.25s var(--ease);
     white-space:nowrap;
   }
   .btn::after{
-    content:"";
-    position:absolute;
-    top:0; left:-120%;
-    width:60%; height:100%;
+    content:""; position:absolute; top:0; left:-120%; width:60%; height:100%;
     background:linear-gradient(115deg, transparent, rgba(255,255,255,0.35), transparent);
-    transform:skewX(-20deg);
-    transition:left 0.6s ease;
+    transform:skewX(-20deg); transition:left 0.6s ease;
   }
   .btn:hover::after{ left:130%; }
   .btn:hover{ transform:translateY(-2px); }
   .btn:active{ transform:translateY(0) scale(0.97); }
-  .btn:disabled{
-    opacity:0.35;
-    cursor:not-allowed;
-    filter:grayscale(0.4);
-    transform:none !important;
-  }
+  .btn:disabled{ opacity:0.35; cursor:not-allowed; filter:grayscale(0.4); transform:none !important; }
   .btn:disabled::after{ display:none; }
 
-  .btn-gold{
-    background:linear-gradient(135deg, var(--gold-bright), var(--gold));
-    color:#1a1505;
-    box-shadow:0 6px 18px rgba(201,162,39,0.28);
-  }
+  .btn-gold{ background:linear-gradient(135deg, var(--gold-bright), var(--gold)); color:#1a1505; box-shadow:0 6px 18px rgba(201,162,39,0.28); }
   .btn-gold:hover{ box-shadow:0 10px 26px rgba(231,196,78,0.4); }
-
-  .btn-blue{
-    background:linear-gradient(135deg, var(--blue-bright), var(--blue));
-    color:#fff;
-    box-shadow:0 6px 18px rgba(45,108,223,0.28);
-  }
+  .btn-blue{ background:linear-gradient(135deg, var(--blue-bright), var(--blue)); color:#fff; box-shadow:0 6px 18px rgba(45,108,223,0.28); }
   .btn-blue:hover{ box-shadow:0 10px 26px rgba(61,124,240,0.4); }
-
-  .btn-red{
-    background:linear-gradient(135deg, var(--red-bright), var(--red));
-    color:#fff;
-    box-shadow:0 6px 18px rgba(230,57,70,0.28);
-  }
+  .btn-red{ background:linear-gradient(135deg, var(--red-bright), var(--red)); color:#fff; box-shadow:0 6px 18px rgba(230,57,70,0.28); }
   .btn-red:hover{ box-shadow:0 10px 26px rgba(255,77,94,0.4); }
-
-  .btn-green{
-    background:linear-gradient(135deg, var(--green-bright), var(--green));
-    color:#06210f;
-    box-shadow:0 6px 18px rgba(47,191,111,0.28);
-  }
+  .btn-green{ background:linear-gradient(135deg, var(--green-bright), var(--green)); color:#06210f; box-shadow:0 6px 18px rgba(47,191,111,0.28); }
   .btn-green:hover{ box-shadow:0 10px 26px rgba(63,224,137,0.4); }
-
-  .btn-ghost{
-    background:rgba(255,255,255,0.05);
-    color:var(--text-primary);
-    border:1px solid var(--glass-border);
-    box-shadow:none;
-  }
+  .btn-ghost{ background:rgba(255,255,255,0.05); color:var(--text-primary); border:1px solid var(--glass-border); box-shadow:none; }
   .btn-ghost:hover{ background:rgba(255,255,255,0.09); border-color:var(--glass-border-strong); }
-
   .btn-sm{ padding:9px 14px; font-size:11px; }
   .btn-block{ width:100%; }
 
   /* ============================================================
-     PROGRESSO
+     BRIEFING DE ABERTURA
      ============================================================ */
-  .progress-meta{
-    display:grid;
-    grid-template-columns:repeat(3,1fr);
-    gap:14px;
-    margin-bottom:18px;
-  }
-  .meta-card{
-    background:rgba(255,255,255,0.03);
-    border:1px solid var(--glass-border);
+  .briefing-card{
+    position:relative;
+    background:linear-gradient(160deg, rgba(230,57,70,0.07), rgba(255,255,255,0.02));
+    border:1px solid rgba(230,57,70,0.35);
     border-radius:var(--radius-md);
-    padding:14px 16px;
-    text-align:center;
-    transition:border-color 0.3s var(--ease), transform 0.3s var(--ease);
+    padding:30px 30px 30px 54px;
+    margin:6px 0 20px;
   }
-  .meta-card:hover{ transform:translateY(-3px); border-color:var(--glass-border-strong); }
-  .meta-label{
-    font-size:10px;
-    letter-spacing:0.16em;
-    text-transform:uppercase;
-    color:var(--text-muted);
-    margin-bottom:6px;
+  .briefing-card .quote-mark{
+    position:absolute; top:6px; left:16px;
+    font-family:var(--font-display); font-size:54px; color:var(--red-bright); opacity:0.55; line-height:1;
   }
-  .meta-value{
-    font-family:var(--font-mono);
-    font-size:19px;
-    color:var(--gold-bright);
+  .briefing-card p{
+    margin:0; font-family:var(--font-display); font-size:clamp(16px,2.2vw,21px); line-height:1.55;
+    color:var(--text-primary); font-style:italic; letter-spacing:0.01em;
   }
-
-  .progress-track{
-    width:100%;
-    height:14px;
-    border-radius:20px;
-    background:rgba(255,255,255,0.05);
-    border:1px solid var(--glass-border);
-    overflow:hidden;
-    position:relative;
+  .briefing-card .signature{
+    margin-top:16px; font-family:var(--font-mono); font-size:12px; color:var(--text-muted); letter-spacing:0.06em;
   }
-  .progress-fill{
-    height:100%;
-    width:0%;
-    border-radius:20px;
-    background:linear-gradient(90deg, var(--gold), var(--gold-bright));
-    box-shadow:0 0 14px var(--gold-glow);
-    transition:width 0.5s var(--ease);
-    position:relative;
+  .briefing-extra{
+    margin-top:18px; padding-top:16px; border-top:1px dashed rgba(255,255,255,0.1);
+    font-size:13.5px; line-height:1.7; color:var(--text-secondary);
   }
-  .progress-fill::after{
-    content:"";
-    position:absolute;
-    inset:0;
-    background:linear-gradient(110deg, transparent 30%, rgba(255,255,255,0.45) 50%, transparent 70%);
-    background-size:200% 100%;
-    animation:shimmer 2.2s linear infinite;
-  }
-  @keyframes shimmer{
-    0%{ background-position:200% 0; }
-    100%{ background-position:-200% 0; }
-  }
-  .progress-percent{
-    text-align:right;
-    margin-top:8px;
-    font-family:var(--font-mono);
-    font-size:12px;
-    color:var(--text-secondary);
-  }
+  .briefing-extra strong{ color:var(--gold-bright); }
+  .briefing-actions{ display:flex; gap:10px; margin-top:18px; flex-wrap:wrap; }
 
   /* ============================================================
-     ETAPAS DO EXAME
+     INSTRUÇÕES GERAIS / CRITÉRIOS
      ============================================================ */
-  .stages-grid{
-    display:grid;
-    grid-template-columns:repeat(auto-fit, minmax(290px,1fr));
-    gap:18px;
+  .rules-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; }
+  .rule-box{
+    background:rgba(255,255,255,0.03); border:1px solid var(--glass-border); border-radius:var(--radius-md);
+    padding:18px 20px; transition:border-color 0.3s var(--ease), transform 0.3s var(--ease);
   }
+  .rule-box:hover{ transform:translateY(-3px); border-color:var(--glass-border-strong); }
+  .rule-box h3{
+    margin:0 0 10px; font-family:var(--font-display); font-size:14px; letter-spacing:0.08em; text-transform:uppercase;
+    display:flex; align-items:center; gap:8px; color:var(--text-primary);
+  }
+  .rule-box ul{ margin:0; padding-left:18px; color:var(--text-secondary); font-size:13px; line-height:1.8; }
+  .rule-box.danger{ border-color:rgba(230,57,70,0.4); background:rgba(230,57,70,0.05); }
+  .rule-box.danger h3{ color:var(--red-bright); }
+
+  /* ============================================================
+     PROGRESSO
+     ============================================================ */
+  .progress-meta{ display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:18px; }
+  .meta-card{
+    background:rgba(255,255,255,0.03); border:1px solid var(--glass-border); border-radius:var(--radius-md);
+    padding:14px 16px; text-align:center; transition:border-color 0.3s var(--ease), transform 0.3s var(--ease);
+  }
+  .meta-card:hover{ transform:translateY(-3px); border-color:var(--glass-border-strong); }
+  .meta-label{ font-size:10px; letter-spacing:0.16em; text-transform:uppercase; color:var(--text-muted); margin-bottom:6px; }
+  .meta-value{ font-family:var(--font-mono); font-size:19px; color:var(--gold-bright); }
+
+  .progress-track{ width:100%; height:14px; border-radius:20px; background:rgba(255,255,255,0.05); border:1px solid var(--glass-border); overflow:hidden; position:relative; }
+  .progress-fill{ height:100%; width:0%; border-radius:20px; background:linear-gradient(90deg, var(--gold), var(--gold-bright)); box-shadow:0 0 14px var(--gold-glow); transition:width 0.5s var(--ease); position:relative; }
+  .progress-fill::after{ content:""; position:absolute; inset:0; background:linear-gradient(110deg, transparent 30%, rgba(255,255,255,0.45) 50%, transparent 70%); background-size:200% 100%; animation:shimmer 2.2s linear infinite; }
+  @keyframes shimmer{ 0%{ background-position:200% 0; } 100%{ background-position:-200% 0; } }
+  .progress-percent{ text-align:right; margin-top:8px; font-family:var(--font-mono); font-size:12px; color:var(--text-secondary); }
+
+  /* ============================================================
+     ETAPAS DO EXAME — BLOCOS DO MANUAL
+     ============================================================ */
+  .stages-list{ display:flex; flex-direction:column; gap:20px; }
 
   .stage-card{
-    position:relative;
-    border-radius:var(--radius-lg);
-    border:1px solid var(--glass-border);
+    position:relative; border-radius:var(--radius-lg); border:1px solid var(--glass-border);
     background:linear-gradient(160deg, rgba(255,255,255,0.035), rgba(255,255,255,0.012));
-    padding:20px;
-    overflow:hidden;
+    padding:22px; overflow:hidden;
     transition:border-color 0.35s var(--ease), box-shadow 0.35s var(--ease), transform 0.35s var(--ease), opacity 0.35s var(--ease);
   }
   .stage-card::before{
-    content:"";
-    position:absolute;
-    inset:0;
-    border-radius:inherit;
-    padding:1px;
+    content:""; position:absolute; inset:0; border-radius:inherit; padding:1px;
     background:linear-gradient(135deg, var(--glass-border-strong), transparent 60%);
     -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite:xor;
-    mask-composite:exclude;
-    opacity:0;
-    transition:opacity 0.35s var(--ease);
-    pointer-events:none;
+    -webkit-mask-composite:xor; mask-composite:exclude; opacity:0; transition:opacity 0.35s var(--ease); pointer-events:none;
   }
-  .stage-card.is-active{
-    border-color:var(--glass-border-strong);
-    box-shadow:var(--shadow-gold), var(--shadow-soft);
-    transform:translateY(-2px);
-  }
+  .stage-card.is-active{ border-color:var(--glass-border-strong); box-shadow:var(--shadow-gold), var(--shadow-soft); transform:translateY(-2px); }
   .stage-card.is-active::before{ opacity:1; }
-  .stage-card.is-completed{
-    border-color:rgba(47,191,111,0.45);
-  }
-  .stage-card.is-locked{
-    opacity:0.42;
-    filter:grayscale(0.5);
-  }
+  .stage-card.is-completed{ border-color:rgba(47,191,111,0.45); }
+  .stage-card.is-locked{ opacity:0.42; filter:grayscale(0.5); }
   .stage-card.is-locked .stage-controls button{ pointer-events:none; }
 
-  .stage-card.alert-flash{
-    animation:flashRed 0.6s ease-in-out 4;
-  }
+  .stage-card.alert-flash{ animation:flashRed 0.6s ease-in-out 4; }
   @keyframes flashRed{
     0%,100%{ background-color:transparent; border-color:var(--glass-border); }
     50%{ background-color:rgba(230,57,70,0.22); border-color:var(--red-bright); }
   }
 
-  .stage-head{
-    display:flex;
-    align-items:flex-start;
-    justify-content:space-between;
-    gap:10px;
-    margin-bottom:10px;
-  }
-  .stage-index{
-    font-family:var(--font-mono);
-    font-size:11px;
-    color:var(--gold-bright);
-    letter-spacing:0.1em;
-  }
-  .stage-name{
-    font-family:var(--font-display);
-    font-size:18px;
-    font-weight:600;
-    letter-spacing:0.02em;
-    margin:2px 0 0;
-    color:var(--text-primary);
-  }
-  .stage-status-tag{
-    font-size:10px;
-    letter-spacing:0.1em;
-    text-transform:uppercase;
-    padding:4px 9px;
-    border-radius:20px;
-    font-weight:700;
-    flex-shrink:0;
-  }
+  .stage-head{ display:flex; align-items:flex-start; justify-content:space-between; gap:10px; margin-bottom:6px; flex-wrap:wrap; }
+  .stage-index{ font-family:var(--font-mono); font-size:11px; color:var(--gold-bright); letter-spacing:0.1em; }
+  .stage-name{ font-family:var(--font-display); font-size:19px; font-weight:600; letter-spacing:0.02em; margin:2px 0 0; color:var(--text-primary); }
+  .stage-status-tag{ font-size:10px; letter-spacing:0.1em; text-transform:uppercase; padding:4px 9px; border-radius:20px; font-weight:700; flex-shrink:0; }
   .tag-locked{ background:rgba(255,255,255,0.06); color:var(--text-muted); }
   .tag-active{ background:var(--blue-soft); color:var(--blue-bright); }
   .tag-paused{ background:var(--gold-soft); color:var(--gold-bright); }
@@ -662,176 +407,84 @@
   .tag-esgotado{ background:var(--red-soft); color:var(--red-bright); animation:pulseTag 1s ease-in-out infinite; }
   @keyframes pulseTag{ 0%,100%{ opacity:1;} 50%{ opacity:0.55;} }
 
-  .stage-points{
-    font-size:11px;
-    color:var(--text-secondary);
-    margin-bottom:14px;
-    letter-spacing:0.04em;
-  }
+  .stage-points{ font-size:11px; color:var(--text-secondary); margin-bottom:14px; letter-spacing:0.04em; }
   .stage-points strong{ color:var(--gold-bright); }
 
-  .stage-timer-wrap{
-    position:relative;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    margin:10px 0 18px;
+  .stage-manual{
+    display:grid;
+    grid-template-columns:1.15fr 0.85fr;
+    gap:18px;
+    align-items:start;
   }
-  .stage-timer{
-    font-family:var(--font-mono);
-    font-size:46px;
-    letter-spacing:0.04em;
-    color:var(--text-primary);
-    text-shadow:0 0 18px rgba(255,255,255,0.06);
-    transition:color 0.3s var(--ease);
+
+  .command-phrase{
+    background:rgba(45,108,223,0.08); border:1px solid var(--blue-soft); border-left:3px solid var(--blue-bright);
+    border-radius:var(--radius-sm); padding:12px 14px; margin-bottom:12px;
   }
-  .stage-timer.warning{
-    color:var(--red-bright);
-    animation:pulseWarn 0.9s ease-in-out infinite;
-  }
-  @keyframes pulseWarn{
-    0%,100%{ transform:scale(1); }
-    50%{ transform:scale(1.06); }
-  }
+  .command-phrase .lbl{ font-size:10px; letter-spacing:0.14em; text-transform:uppercase; color:var(--blue-bright); margin-bottom:4px; display:block; }
+  .command-phrase p{ margin:0; font-family:var(--font-display); font-style:italic; font-size:14.5px; color:var(--text-primary); }
+
+  .observe-list{ margin:0 0 4px; padding:0; list-style:none; }
+  .observe-list .lbl{ font-size:10px; letter-spacing:0.14em; text-transform:uppercase; color:var(--gold-bright); margin-bottom:6px; display:block; }
+  .observe-list li{ font-size:12.5px; color:var(--text-secondary); line-height:1.6; padding-left:20px; position:relative; margin-bottom:5px; }
+  .observe-list li::before{ content:"✓"; position:absolute; left:0; top:0; color:var(--green-bright); font-weight:700; }
+
+  .stage-timer-wrap{ position:relative; display:flex; align-items:center; justify-content:center; margin:6px 0 14px; }
+  .stage-timer{ font-family:var(--font-mono); font-size:42px; letter-spacing:0.04em; color:var(--text-primary); text-shadow:0 0 18px rgba(255,255,255,0.06); transition:color 0.3s var(--ease); }
+  .stage-timer.warning{ color:var(--red-bright); animation:pulseWarn 0.9s ease-in-out infinite; }
+  @keyframes pulseWarn{ 0%,100%{ transform:scale(1); } 50%{ transform:scale(1.06); } }
 
   .esgotado-overlay{
-    position:absolute;
-    inset:-8px -16px;
-    background:rgba(10,10,11,0.78);
-    border:1px solid var(--red-bright);
-    border-radius:var(--radius-md);
-    display:none;
-    align-items:center;
-    justify-content:center;
-    flex-direction:column;
-    gap:4px;
-    z-index:2;
+    position:absolute; inset:-8px -16px; background:rgba(10,10,11,0.78); border:1px solid var(--red-bright);
+    border-radius:var(--radius-md); display:none; align-items:center; justify-content:center; flex-direction:column; gap:4px; z-index:2;
   }
   .esgotado-overlay.show{ display:flex; animation:fadeUp 0.3s var(--ease); }
-  .esgotado-overlay span{
-    font-family:var(--font-display);
-    color:var(--red-bright);
-    letter-spacing:0.12em;
-    font-size:15px;
-    text-shadow:0 0 14px rgba(255,77,94,0.5);
-  }
+  .esgotado-overlay span{ font-family:var(--font-display); color:var(--red-bright); letter-spacing:0.12em; font-size:14px; text-shadow:0 0 14px rgba(255,77,94,0.5); }
 
-  .stage-controls{
-    display:grid;
-    grid-template-columns:1fr 1fr;
-    gap:8px;
-  }
+  .stage-controls{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
   .stage-controls .btn{ font-size:11px; padding:10px 10px; }
   .stage-controls .btn-next{ grid-column:1 / -1; }
+
+  @media (max-width: 720px){
+    .stage-manual{ grid-template-columns:1fr; }
+  }
 
   /* ============================================================
      PONTUAÇÃO
      ============================================================ */
-  .score-grid{
-    display:flex;
-    gap:12px;
-    flex-wrap:wrap;
-    margin-bottom:20px;
-  }
-  .score-btn{
-    flex:1 1 110px;
-    min-width:90px;
-    font-size:16px;
-    padding:16px 10px;
-  }
+  .score-grid{ display:flex; gap:12px; flex-wrap:wrap; margin-bottom:20px; }
+  .score-btn{ flex:1 1 110px; min-width:90px; font-size:16px; padding:16px 10px; }
 
   .score-total-box{
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    flex-wrap:wrap;
-    gap:14px;
-    padding:20px 24px;
-    border-radius:var(--radius-md);
-    background:linear-gradient(135deg, rgba(201,162,39,0.10), rgba(201,162,39,0.02));
-    border:1px solid var(--glass-border-strong);
+    display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px;
+    padding:20px 24px; border-radius:var(--radius-md);
+    background:linear-gradient(135deg, rgba(201,162,39,0.10), rgba(201,162,39,0.02)); border:1px solid var(--glass-border-strong);
   }
-  .score-total-label{
-    font-size:12px;
-    letter-spacing:0.16em;
-    text-transform:uppercase;
-    color:var(--text-secondary);
-  }
-  .score-total-value{
-    font-family:var(--font-display);
-    font-size:42px;
-    color:var(--gold-bright);
-    text-shadow:0 0 22px rgba(231,196,78,0.35);
-    animation:none;
-  }
+  .score-total-label{ font-size:12px; letter-spacing:0.16em; text-transform:uppercase; color:var(--text-secondary); }
+  .score-total-value{ font-family:var(--font-display); font-size:42px; color:var(--gold-bright); text-shadow:0 0 22px rgba(231,196,78,0.35); }
   .score-total-value.bump{ animation:bumpScore 0.45s var(--ease); }
-  @keyframes bumpScore{
-    0%{ transform:scale(1); }
-    40%{ transform:scale(1.18); }
-    100%{ transform:scale(1); }
-  }
+  @keyframes bumpScore{ 0%{ transform:scale(1); } 40%{ transform:scale(1.18); } 100%{ transform:scale(1); } }
 
-  .score-log{
-    margin-top:16px;
-    max-height:120px;
-    overflow-y:auto;
-    display:flex;
-    flex-direction:column;
-    gap:6px;
-  }
-  .score-log-item{
-    font-family:var(--font-mono);
-    font-size:11px;
-    color:var(--text-muted);
-    display:flex;
-    justify-content:space-between;
-    border-bottom:1px dashed rgba(255,255,255,0.06);
-    padding-bottom:4px;
-  }
+  .score-log{ margin-top:16px; max-height:120px; overflow-y:auto; display:flex; flex-direction:column; gap:6px; }
+  .score-log-item{ font-family:var(--font-mono); font-size:11px; color:var(--text-muted); display:flex; justify-content:space-between; border-bottom:1px dashed rgba(255,255,255,0.06); padding-bottom:4px; }
   .score-log-item span:last-child{ color:var(--gold-bright); }
 
   /* ============================================================
      RESULTADO FINAL
      ============================================================ */
-  .result-banner{
-    text-align:center;
-    padding:34px 20px;
-  }
+  .result-banner{ text-align:center; padding:34px 20px; }
   .result-banner .icon{ font-size:46px; margin-bottom:10px; display:block; filter:drop-shadow(0 0 16px var(--gold-glow)); }
-  .result-banner h2{
-    font-family:var(--font-display);
-    font-size:24px;
-    letter-spacing:0.08em;
-    text-transform:uppercase;
-    margin:0 0 6px;
-    color:var(--text-primary);
-  }
+  .result-banner h2{ font-family:var(--font-display); font-size:24px; letter-spacing:0.08em; text-transform:uppercase; margin:0 0 6px; color:var(--text-primary); }
   .result-banner p{ color:var(--text-secondary); margin:0 0 22px; }
-  .result-stats{
-    display:grid;
-    grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
-    gap:14px;
-    margin-bottom:24px;
-  }
-  .result-stats .meta-card .meta-value{ font-size:24px; }
+  .result-stats{ display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:14px; margin-bottom:24px; }
+  .result-stats .meta-card .meta-value{ font-size:22px; }
+  .result-signature{ font-family:var(--font-mono); font-size:11px; color:var(--text-muted); margin-bottom:22px; letter-spacing:0.05em; }
 
   /* ============================================================
      RODAPÉ
      ============================================================ */
-  footer.command-footer{
-    text-align:center;
-    padding:26px 10px 10px;
-    color:var(--text-muted);
-    font-size:11px;
-    letter-spacing:0.08em;
-    font-family:var(--font-mono);
-  }
-  footer.command-footer .divider{
-    width:120px;
-    height:1px;
-    margin:0 auto 14px;
-    background:linear-gradient(90deg, transparent, var(--glass-border-strong), transparent);
-  }
+  footer.command-footer{ text-align:center; padding:26px 10px 10px; color:var(--text-muted); font-size:11px; letter-spacing:0.08em; font-family:var(--font-mono); }
+  footer.command-footer .divider{ width:120px; height:1px; margin:0 auto 14px; background:linear-gradient(90deg, transparent, var(--glass-border-strong), transparent); }
 
   /* ============================================================
      RESPONSIVIDADE
@@ -841,13 +494,14 @@
     header.command-header{ padding:16px 18px; justify-content:center; text-align:center; }
     .header-left{ flex-direction:column; }
     .header-right{ width:100%; justify-content:center; }
+    .stamp-restrito{ display:none; }
     .progress-meta{ grid-template-columns:1fr; }
-    .stages-grid{ grid-template-columns:1fr; }
     .score-total-box{ flex-direction:column; align-items:flex-start; }
     .score-total-value{ font-size:34px; }
+    .briefing-card{ padding:24px 20px 24px 40px; }
   }
   @media (max-width: 420px){
-    .stage-timer{ font-size:38px; }
+    .stage-timer{ font-size:34px; }
     .clock-time{ font-size:18px; }
   }
 
@@ -862,12 +516,13 @@
     <div class="loading-emblem">🛡️</div>
     <div class="loading-title">1º BFEsp</div>
     <div class="loading-bar-track"><div class="loading-bar-fill"></div></div>
-    <div class="loading-sub">Inicializando Sistema Tático…</div>
+    <div class="loading-sub">Carregando Manual do Oficial…</div>
   </div>
 
   <div class="app-shell">
 
     <header class="command-header">
+      <div class="stamp-restrito">Uso Restrito</div>
       <div class="header-left">
         <div class="logo-slot">
           <img id="logoImg" src="logo.png" alt="Logo 1º BFEsp"
@@ -876,7 +531,7 @@
         </div>
         <div class="header-titles">
           <h1><span class="shield">🛡️</span> 1º BFEsp</h1>
-          <p class="system-name">Sistema de Exame Básico</p>
+          <p class="system-name">Manual do Oficial Avaliador</p>
           <p class="motto">Disciplina • Honra • Excelência</p>
         </div>
       </div>
@@ -889,22 +544,104 @@
       </div>
     </header>
 
-    <!-- ===================== REGISTRO ===================== -->
-    <section class="panel" id="panelRegistro">
-      <h2 class="panel-title"><span class="bar"></span> Registro do Recruta</h2>
+    <!-- ===================== IDENTIFICAÇÃO DO OFICIAL ===================== -->
+    <section class="panel" id="panelOficial">
+      <h2 class="panel-title"><span class="bar"></span> Identificação do Oficial Avaliador</h2>
+      <p class="panel-sub">Antes de aplicar o exame, identifique-se. O sistema irá gerar o briefing de abertura que deve ser lido em voz alta ao(s) candidato(s).</p>
       <div class="registro-grid">
         <div class="field-group">
-          <label for="recruitName">Nome do Recruta</label>
+          <label for="officerRank">Patente</label>
+          <select id="officerRank">
+            <option value="">Selecione...</option>
+            <option>Soldado</option>
+            <option>Cabo</option>
+            <option>3º Sargento</option>
+            <option>2º Sargento</option>
+            <option>1º Sargento</option>
+            <option>Subtenente</option>
+            <option>Aspirante</option>
+            <option>2º Tenente</option>
+            <option>1º Tenente</option>
+            <option>Capitão</option>
+            <option>Major</option>
+            <option>Tenente-Coronel</option>
+            <option>Coronel</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label for="officerName">Nome do Oficial</label>
+          <input type="text" id="officerName" placeholder="Ex: Carlos Mendes" autocomplete="off">
+        </div>
+        <button class="btn btn-gold" onclick="generateBriefing()">📋 Gerar Briefing de Abertura</button>
+      </div>
+      <div class="field-hint" id="officerHint"></div>
+    </section>
+
+    <!-- ===================== BRIEFING DE ABERTURA ===================== -->
+    <section class="panel hidden-section" id="panelBriefing">
+      <h2 class="panel-title"><span class="bar"></span> Briefing de Abertura — Leia em Voz Alta</h2>
+      <div class="briefing-card">
+        <span class="quote-mark">“</span>
+        <p id="briefingMain"></p>
+        <div class="signature" id="briefingSignature"></div>
+        <div class="briefing-extra">
+          Continue o briefing com as instruções padrão: <strong>"A partir de agora, vocês estão sob avaliação contínua. Cada etapa
+          possui tempo determinado e critérios técnicos específicos. Não haverá repetição de tentativa sem autorização
+          expressa deste oficial. Qualquer ato de indisciplina, deboche ou desrespeito às marcações de segurança resultará
+          em desclassificação imediata. Mantenham a postura, o silêncio quando solicitado, e a atenção total aos comandos.
+          Que comece o exame."</strong>
+        </div>
+        <div class="briefing-actions">
+          <button class="btn btn-ghost btn-sm" onclick="copyBriefing()">📑 Copiar Discurso</button>
+        </div>
+      </div>
+      <div class="registro-grid">
+        <div class="field-group">
+          <label for="recruitName">Nome do Candidato</label>
           <input type="text" id="recruitName" placeholder="Ex: SD João da Silva" autocomplete="off">
           <div class="field-hint" id="nameHint"></div>
         </div>
-        <button class="btn btn-gold" onclick="startExam()">▶ Iniciar Exame</button>
+        <button class="btn btn-blue" onclick="startExam()">▶ Iniciar Aplicação do Exame</button>
+      </div>
+    </section>
+
+    <!-- ===================== ORIENTAÇÕES GERAIS AO OFICIAL ===================== -->
+    <section class="panel hidden-section" id="panelOrientacoes">
+      <h2 class="panel-title"><span class="bar"></span> Orientações Gerais de Conduta na Aplicação</h2>
+      <div class="rules-grid">
+        <div class="rule-box">
+          <h3>🎯 Postura do Avaliador</h3>
+          <ul>
+            <li>Mantenha-se sempre na linha de visão do candidato.</li>
+            <li>Use o cronômetro oficial deste sistema; não estime tempos.</li>
+            <li>Registre a pontuação imediatamente após cada etapa.</li>
+            <li>Não emita opinião pessoal sobre o desempenho durante a prova.</li>
+          </ul>
+        </div>
+        <div class="rule-box">
+          <h3>🗣️ Comandos de Voz</h3>
+          <ul>
+            <li>Use sempre tom firme, claro e audível.</li>
+            <li>Repita o comando apenas uma vez, se necessário.</li>
+            <li>O cronômetro só é acionado após o comando "Já!".</li>
+            <li>Avisos de tempo restante (10s) podem ser verbalizados.</li>
+          </ul>
+        </div>
+        <div class="rule-box danger">
+          <h3>⛔ Desclassificação Imediata</h3>
+          <ul>
+            <li>Desrespeito ao oficial avaliador ou a outro candidato.</li>
+            <li>Violação de marcações de segurança na Torre.</li>
+            <li>Uso de atalhos não autorizados no percurso de Parkour.</li>
+            <li>Recusa em executar comando após segunda advertência.</li>
+          </ul>
+        </div>
       </div>
     </section>
 
     <!-- ===================== PROGRESSO ===================== -->
     <section class="panel hidden-section" id="panelProgresso">
-      <h2 class="panel-title"><span class="bar"></span> Progresso do Exame — <span id="progressoNome" style="color:var(--gold-bright);"></span></h2>
+      <h2 class="panel-title"><span class="bar"></span> Progresso da Aplicação — <span id="progressoNome" style="color:var(--gold-bright);"></span></h2>
       <div class="progress-meta">
         <div class="meta-card">
           <div class="meta-label">Etapa Atual</div>
@@ -919,16 +656,18 @@
           <div class="meta-value" id="metaTempoRestante">10:50</div>
         </div>
       </div>
-      <div class="progress-track">
-        <div class="progress-fill" id="progressFill"></div>
-      </div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
       <div class="progress-percent" id="progressPercent">0% concluído</div>
     </section>
 
-    <!-- ===================== ETAPAS ===================== -->
-    <section class="panel hidden-section" id="panelEtapas">
-      <h2 class="panel-title"><span class="bar"></span> Etapas do Exame</h2>
-      <div class="stages-grid" id="stagesGrid">
+    <!-- ===================== ROTEIRO DE APLICAÇÃO (ETAPAS) ===================== -->
+    <section class="panel hidden-section clipboard" id="panelEtapas">
+      <div class="clipboard-clip"></div>
+      <div class="clipboard-rivet left"></div>
+      <div class="clipboard-rivet right"></div>
+      <h2 class="panel-title"><span class="bar"></span> Roteiro de Aplicação das Etapas</h2>
+      <p class="panel-sub">Siga a sequência abaixo. Cada bloco traz o comando de voz a ser dado e os pontos que devem ser observados antes de liberar o cronômetro do candidato.</p>
+      <div class="stages-list" id="stagesGrid">
 
         <!-- Etapa 1 -->
         <div class="stage-card is-active" data-stage="0" id="stageCard0">
@@ -939,16 +678,33 @@
             </div>
             <div class="stage-status-tag tag-active" id="stageTag0">Ativa</div>
           </div>
-          <div class="stage-points">Vale: <strong>1 ponto</strong> · Tempo: 07:30</div>
-          <div class="stage-timer-wrap">
-            <div class="esgotado-overlay" id="esgotado0"><span>⛔ TEMPO ESGOTADO</span></div>
-            <div class="stage-timer" id="timerDisplay0">07:30</div>
-          </div>
-          <div class="stage-controls">
-            <button class="btn btn-blue" id="btnStart0" onclick="startTimer(0)">▶ Iniciar</button>
-            <button class="btn btn-ghost" id="btnPause0" onclick="pauseTimer(0)" disabled>⏸ Pausar</button>
-            <button class="btn btn-ghost" id="btnReset0" onclick="resetTimer(0)">↺ Reiniciar</button>
-            <button class="btn btn-green btn-next" id="btnNext0" onclick="nextStage(0)">Próxima Etapa →</button>
+          <div class="stage-points">Vale: <strong>1 ponto</strong> · Tempo limite: 07:30</div>
+          <div class="stage-manual">
+            <div>
+              <div class="command-phrase">
+                <span class="lbl">Comando de Voz</span>
+                <p>"Sentido! Preparar para 150 polichinelos! Em posição... Já!"</p>
+              </div>
+              <ul class="observe-list">
+                <span class="lbl">O Que Observar</span>
+                <li>Extensão completa de braços acima da cabeça e pernas afastadas.</li>
+                <li>Pés juntos no início e ao final de cada repetição.</li>
+                <li>Contagem em voz alta feita pelo próprio candidato.</li>
+                <li>Não permitir pausas superiores a 3 segundos sem justificativa.</li>
+              </ul>
+            </div>
+            <div>
+              <div class="stage-timer-wrap">
+                <div class="esgotado-overlay" id="esgotado0"><span>⛔ TEMPO ESGOTADO</span></div>
+                <div class="stage-timer" id="timerDisplay0">07:30</div>
+              </div>
+              <div class="stage-controls">
+                <button class="btn btn-blue" id="btnStart0" onclick="startTimer(0)">▶ Iniciar</button>
+                <button class="btn btn-ghost" id="btnPause0" onclick="pauseTimer(0)" disabled>⏸ Pausar</button>
+                <button class="btn btn-ghost" id="btnReset0" onclick="resetTimer(0)">↺ Reiniciar</button>
+                <button class="btn btn-green btn-next" id="btnNext0" onclick="nextStage(0)">Próxima Etapa →</button>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -961,16 +717,32 @@
             </div>
             <div class="stage-status-tag tag-locked" id="stageTag1">Bloqueada</div>
           </div>
-          <div class="stage-points">Vale: <strong>0.5 ponto</strong> · Tempo: 00:25</div>
-          <div class="stage-timer-wrap">
-            <div class="esgotado-overlay" id="esgotado1"><span>⛔ TEMPO ESGOTADO</span></div>
-            <div class="stage-timer" id="timerDisplay1">00:25</div>
-          </div>
-          <div class="stage-controls">
-            <button class="btn btn-blue" id="btnStart1" onclick="startTimer(1)">▶ Iniciar</button>
-            <button class="btn btn-ghost" id="btnPause1" onclick="pauseTimer(1)" disabled>⏸ Pausar</button>
-            <button class="btn btn-ghost" id="btnReset1" onclick="resetTimer(1)">↺ Reiniciar</button>
-            <button class="btn btn-green btn-next" id="btnNext1" onclick="nextStage(1)">Próxima Etapa →</button>
+          <div class="stage-points">Vale: <strong>0.5 ponto</strong> · Tempo limite: 00:25</div>
+          <div class="stage-manual">
+            <div>
+              <div class="command-phrase">
+                <span class="lbl">Comando de Voz</span>
+                <p>"Candidato no ponto de partida! Pronto... Já!"</p>
+              </div>
+              <ul class="observe-list">
+                <span class="lbl">O Que Observar</span>
+                <li>Transposição completa de todos os obstáculos do trecho 1.</li>
+                <li>Contato controlado ao aterrissar, sem desequilíbrios graves.</li>
+                <li>Não pular etapas ou usar caminhos alternativos não previstos.</li>
+              </ul>
+            </div>
+            <div>
+              <div class="stage-timer-wrap">
+                <div class="esgotado-overlay" id="esgotado1"><span>⛔ TEMPO ESGOTADO</span></div>
+                <div class="stage-timer" id="timerDisplay1">00:25</div>
+              </div>
+              <div class="stage-controls">
+                <button class="btn btn-blue" id="btnStart1" onclick="startTimer(1)">▶ Iniciar</button>
+                <button class="btn btn-ghost" id="btnPause1" onclick="pauseTimer(1)" disabled>⏸ Pausar</button>
+                <button class="btn btn-ghost" id="btnReset1" onclick="resetTimer(1)">↺ Reiniciar</button>
+                <button class="btn btn-green btn-next" id="btnNext1" onclick="nextStage(1)">Próxima Etapa →</button>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -983,16 +755,32 @@
             </div>
             <div class="stage-status-tag tag-locked" id="stageTag2">Bloqueada</div>
           </div>
-          <div class="stage-points">Vale: <strong>0.5 ponto</strong> · Tempo: 00:25</div>
-          <div class="stage-timer-wrap">
-            <div class="esgotado-overlay" id="esgotado2"><span>⛔ TEMPO ESGOTADO</span></div>
-            <div class="stage-timer" id="timerDisplay2">00:25</div>
-          </div>
-          <div class="stage-controls">
-            <button class="btn btn-blue" id="btnStart2" onclick="startTimer(2)">▶ Iniciar</button>
-            <button class="btn btn-ghost" id="btnPause2" onclick="pauseTimer(2)" disabled>⏸ Pausar</button>
-            <button class="btn btn-ghost" id="btnReset2" onclick="resetTimer(2)">↺ Reiniciar</button>
-            <button class="btn btn-green btn-next" id="btnNext2" onclick="nextStage(2)">Próxima Etapa →</button>
+          <div class="stage-points">Vale: <strong>0.5 ponto</strong> · Tempo limite: 00:25</div>
+          <div class="stage-manual">
+            <div>
+              <div class="command-phrase">
+                <span class="lbl">Comando de Voz</span>
+                <p>"Candidato no ponto de partida! Pronto... Já!"</p>
+              </div>
+              <ul class="observe-list">
+                <span class="lbl">O Que Observar</span>
+                <li>Equilíbrio dinâmico nas plataformas estreitas do trecho 2.</li>
+                <li>Sem tocar nas bandeirolas ou marcações limítrofes.</li>
+                <li>Repetição de obstáculo somente com autorização do oficial.</li>
+              </ul>
+            </div>
+            <div>
+              <div class="stage-timer-wrap">
+                <div class="esgotado-overlay" id="esgotado2"><span>⛔ TEMPO ESGOTADO</span></div>
+                <div class="stage-timer" id="timerDisplay2">00:25</div>
+              </div>
+              <div class="stage-controls">
+                <button class="btn btn-blue" id="btnStart2" onclick="startTimer(2)">▶ Iniciar</button>
+                <button class="btn btn-ghost" id="btnPause2" onclick="pauseTimer(2)" disabled>⏸ Pausar</button>
+                <button class="btn btn-ghost" id="btnReset2" onclick="resetTimer(2)">↺ Reiniciar</button>
+                <button class="btn btn-green btn-next" id="btnNext2" onclick="nextStage(2)">Próxima Etapa →</button>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -1005,16 +793,32 @@
             </div>
             <div class="stage-status-tag tag-locked" id="stageTag3">Bloqueada</div>
           </div>
-          <div class="stage-points">Vale: <strong>0.5 ponto</strong> · Tempo: 00:30</div>
-          <div class="stage-timer-wrap">
-            <div class="esgotado-overlay" id="esgotado3"><span>⛔ TEMPO ESGOTADO</span></div>
-            <div class="stage-timer" id="timerDisplay3">00:30</div>
-          </div>
-          <div class="stage-controls">
-            <button class="btn btn-blue" id="btnStart3" onclick="startTimer(3)">▶ Iniciar</button>
-            <button class="btn btn-ghost" id="btnPause3" onclick="pauseTimer(3)" disabled>⏸ Pausar</button>
-            <button class="btn btn-ghost" id="btnReset3" onclick="resetTimer(3)">↺ Reiniciar</button>
-            <button class="btn btn-green btn-next" id="btnNext3" onclick="nextStage(3)">Próxima Etapa →</button>
+          <div class="stage-points">Vale: <strong>0.5 ponto</strong> · Tempo limite: 00:30</div>
+          <div class="stage-manual">
+            <div>
+              <div class="command-phrase">
+                <span class="lbl">Comando de Voz</span>
+                <p>"Candidato no ponto de partida! Pronto... Já!"</p>
+              </div>
+              <ul class="observe-list">
+                <span class="lbl">O Que Observar</span>
+                <li>Técnica de transposição de muros e barreiras do trecho 3.</li>
+                <li>Uso correto da força de braços, sem apoio de terceiros.</li>
+                <li>Trajetória completa sem desvio do percurso demarcado.</li>
+              </ul>
+            </div>
+            <div>
+              <div class="stage-timer-wrap">
+                <div class="esgotado-overlay" id="esgotado3"><span>⛔ TEMPO ESGOTADO</span></div>
+                <div class="stage-timer" id="timerDisplay3">00:30</div>
+              </div>
+              <div class="stage-controls">
+                <button class="btn btn-blue" id="btnStart3" onclick="startTimer(3)">▶ Iniciar</button>
+                <button class="btn btn-ghost" id="btnPause3" onclick="pauseTimer(3)" disabled>⏸ Pausar</button>
+                <button class="btn btn-ghost" id="btnReset3" onclick="resetTimer(3)">↺ Reiniciar</button>
+                <button class="btn btn-green btn-next" id="btnNext3" onclick="nextStage(3)">Próxima Etapa →</button>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -1027,16 +831,32 @@
             </div>
             <div class="stage-status-tag tag-locked" id="stageTag4">Bloqueada</div>
           </div>
-          <div class="stage-points">Vale: <strong>0.5 ponto</strong> · Tempo: 00:30</div>
-          <div class="stage-timer-wrap">
-            <div class="esgotado-overlay" id="esgotado4"><span>⛔ TEMPO ESGOTADO</span></div>
-            <div class="stage-timer" id="timerDisplay4">00:30</div>
-          </div>
-          <div class="stage-controls">
-            <button class="btn btn-blue" id="btnStart4" onclick="startTimer(4)">▶ Iniciar</button>
-            <button class="btn btn-ghost" id="btnPause4" onclick="pauseTimer(4)" disabled>⏸ Pausar</button>
-            <button class="btn btn-ghost" id="btnReset4" onclick="resetTimer(4)">↺ Reiniciar</button>
-            <button class="btn btn-green btn-next" id="btnNext4" onclick="nextStage(4)">Próxima Etapa →</button>
+          <div class="stage-points">Vale: <strong>0.5 ponto</strong> · Tempo limite: 00:30</div>
+          <div class="stage-manual">
+            <div>
+              <div class="command-phrase">
+                <span class="lbl">Comando de Voz</span>
+                <p>"Candidato no ponto de partida! Pronto... Já!"</p>
+              </div>
+              <ul class="observe-list">
+                <span class="lbl">O Que Observar</span>
+                <li>Coordenação em saltos consecutivos do trecho 4.</li>
+                <li>Aterrissagem controlada, joelhos semiflexionados.</li>
+                <li>Manutenção do ritmo sem paradas desnecessárias.</li>
+              </ul>
+            </div>
+            <div>
+              <div class="stage-timer-wrap">
+                <div class="esgotado-overlay" id="esgotado4"><span>⛔ TEMPO ESGOTADO</span></div>
+                <div class="stage-timer" id="timerDisplay4">00:30</div>
+              </div>
+              <div class="stage-controls">
+                <button class="btn btn-blue" id="btnStart4" onclick="startTimer(4)">▶ Iniciar</button>
+                <button class="btn btn-ghost" id="btnPause4" onclick="pauseTimer(4)" disabled>⏸ Pausar</button>
+                <button class="btn btn-ghost" id="btnReset4" onclick="resetTimer(4)">↺ Reiniciar</button>
+                <button class="btn btn-green btn-next" id="btnNext4" onclick="nextStage(4)">Próxima Etapa →</button>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -1049,16 +869,32 @@
             </div>
             <div class="stage-status-tag tag-locked" id="stageTag5">Bloqueada</div>
           </div>
-          <div class="stage-points">Vale: <strong>0.5 ponto</strong> · Tempo: 01:10</div>
-          <div class="stage-timer-wrap">
-            <div class="esgotado-overlay" id="esgotado5"><span>⛔ TEMPO ESGOTADO</span></div>
-            <div class="stage-timer" id="timerDisplay5">01:10</div>
-          </div>
-          <div class="stage-controls">
-            <button class="btn btn-blue" id="btnStart5" onclick="startTimer(5)">▶ Iniciar</button>
-            <button class="btn btn-ghost" id="btnPause5" onclick="pauseTimer(5)" disabled>⏸ Pausar</button>
-            <button class="btn btn-ghost" id="btnReset5" onclick="resetTimer(5)">↺ Reiniciar</button>
-            <button class="btn btn-green btn-next" id="btnNext5" onclick="nextStage(5)">Próxima Etapa →</button>
+          <div class="stage-points">Vale: <strong>0.5 ponto</strong> · Tempo limite: 01:10</div>
+          <div class="stage-manual">
+            <div>
+              <div class="command-phrase">
+                <span class="lbl">Comando de Voz</span>
+                <p>"Último trecho! Candidato no ponto de partida! Pronto... Já!"</p>
+              </div>
+              <ul class="observe-list">
+                <span class="lbl">O Que Observar</span>
+                <li>Resistência física na fase final do percurso completo.</li>
+                <li>Transposição de todos os obstáculos acumulados do circuito.</li>
+                <li>Controle emocional sob fadiga; sem abandono do trecho.</li>
+              </ul>
+            </div>
+            <div>
+              <div class="stage-timer-wrap">
+                <div class="esgotado-overlay" id="esgotado5"><span>⛔ TEMPO ESGOTADO</span></div>
+                <div class="stage-timer" id="timerDisplay5">01:10</div>
+              </div>
+              <div class="stage-controls">
+                <button class="btn btn-blue" id="btnStart5" onclick="startTimer(5)">▶ Iniciar</button>
+                <button class="btn btn-ghost" id="btnPause5" onclick="pauseTimer(5)" disabled>⏸ Pausar</button>
+                <button class="btn btn-ghost" id="btnReset5" onclick="resetTimer(5)">↺ Reiniciar</button>
+                <button class="btn btn-green btn-next" id="btnNext5" onclick="nextStage(5)">Próxima Etapa →</button>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -1071,16 +907,33 @@
             </div>
             <div class="stage-status-tag tag-locked" id="stageTag6">Bloqueada</div>
           </div>
-          <div class="stage-points">Avaliação técnica · Tempo: 00:20</div>
-          <div class="stage-timer-wrap">
-            <div class="esgotado-overlay" id="esgotado6"><span>⛔ TEMPO ESGOTADO</span></div>
-            <div class="stage-timer" id="timerDisplay6">00:20</div>
-          </div>
-          <div class="stage-controls">
-            <button class="btn btn-blue" id="btnStart6" onclick="startTimer(6)">▶ Iniciar</button>
-            <button class="btn btn-ghost" id="btnPause6" onclick="pauseTimer(6)" disabled>⏸ Pausar</button>
-            <button class="btn btn-ghost" id="btnReset6" onclick="resetTimer(6)">↺ Reiniciar</button>
-            <button class="btn btn-green btn-next" id="btnNext6" onclick="nextStage(6)">Finalizar Exame ✓</button>
+          <div class="stage-points">Avaliação técnica · Tempo limite: 00:20</div>
+          <div class="stage-manual">
+            <div>
+              <div class="command-phrase">
+                <span class="lbl">Comando de Voz</span>
+                <p>"Verificar equipamento de segurança! Iniciar escalada... Já!"</p>
+              </div>
+              <ul class="observe-list">
+                <span class="lbl">O Que Observar</span>
+                <li>Uso correto e completo do equipamento de segurança obrigatório.</li>
+                <li>Técnica de escalada e apoio adequado dos membros.</li>
+                <li>Controle emocional perante a altura e o tempo limitado.</li>
+                <li>Nunca liberar o candidato sem checagem prévia do equipamento.</li>
+              </ul>
+            </div>
+            <div>
+              <div class="stage-timer-wrap">
+                <div class="esgotado-overlay" id="esgotado6"><span>⛔ TEMPO ESGOTADO</span></div>
+                <div class="stage-timer" id="timerDisplay6">00:20</div>
+              </div>
+              <div class="stage-controls">
+                <button class="btn btn-blue" id="btnStart6" onclick="startTimer(6)">▶ Iniciar</button>
+                <button class="btn btn-ghost" id="btnPause6" onclick="pauseTimer(6)" disabled>⏸ Pausar</button>
+                <button class="btn btn-ghost" id="btnReset6" onclick="resetTimer(6)">↺ Reiniciar</button>
+                <button class="btn btn-green btn-next" id="btnNext6" onclick="nextStage(6)">Finalizar Exame ✓</button>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -1090,6 +943,7 @@
     <!-- ===================== PONTUAÇÃO ===================== -->
     <section class="panel hidden-section" id="panelPontuacao">
       <h2 class="panel-title"><span class="bar"></span> Pontuação</h2>
+      <p class="panel-sub">Atribua a pontuação imediatamente após observar o desempenho do candidato em cada etapa, conforme os critérios do roteiro acima.</p>
       <div class="score-grid">
         <button class="btn btn-green score-btn" onclick="addScore(1)">+1</button>
         <button class="btn btn-green score-btn" onclick="addScore(0.5)">+0.5</button>
@@ -1115,7 +969,7 @@
       <div class="result-banner">
         <span class="icon">🏅</span>
         <h2>Exame Concluído</h2>
-        <p>Resultado final consolidado do recruta <strong id="resultNome" style="color:var(--gold-bright);"></strong></p>
+        <p>Resultado final consolidado do candidato <strong id="resultNome" style="color:var(--gold-bright);"></strong></p>
         <div class="result-stats">
           <div class="meta-card">
             <div class="meta-label">Pontuação Final</div>
@@ -1130,7 +984,8 @@
             <div class="meta-value" id="resultHora">--:--:--</div>
           </div>
         </div>
-        <button class="btn btn-gold" onclick="resetExam()">↺ Novo Exame</button>
+        <div class="result-signature" id="resultOficial"></div>
+        <button class="btn btn-gold" onclick="resetExam()">↺ Aplicar a Novo Candidato</button>
       </div>
     </section>
 
@@ -1156,21 +1011,19 @@
   ];
 
   const totalStages = stages.length;
-  const totalDuration = stages.reduce((sum, s) => sum + s.duration, 0);
 
-  /* estado em memória de cada etapa */
   const stageState = stages.map(s => ({
     remaining: s.duration,
-    status: "locked",      // locked | active | running | paused | esgotado | completed
+    status: "locked",
     interval: null
   }));
   stageState[0].status = "active";
 
   let currentStageIndex = 0;
   let recruitName = "";
+  let officerLabel = "";
   let totalScore = 0;
   let scoreEntries = 0;
-  let examStartedAt = null;
 
   /* ============================================================
      UTILITÁRIOS
@@ -1180,7 +1033,6 @@
     const s = Math.floor(totalSeconds % 60).toString().padStart(2, "0");
     return m + ":" + s;
   }
-
   function pad(n){ return n.toString().padStart(2, "0"); }
 
   /* ============================================================
@@ -1188,10 +1040,8 @@
      ============================================================ */
   function updateClock(){
     const now = new Date();
-    const time = pad(now.getHours()) + ":" + pad(now.getMinutes()) + ":" + pad(now.getSeconds());
-    const date = pad(now.getDate()) + "/" + pad(now.getMonth() + 1) + "/" + now.getFullYear();
-    document.getElementById("clockTime").textContent = time;
-    document.getElementById("clockDate").textContent = date;
+    document.getElementById("clockTime").textContent = pad(now.getHours()) + ":" + pad(now.getMinutes()) + ":" + pad(now.getSeconds());
+    document.getElementById("clockDate").textContent = pad(now.getDate()) + "/" + pad(now.getMonth() + 1) + "/" + now.getFullYear();
   }
   setInterval(updateClock, 1000);
   updateClock();
@@ -1200,9 +1050,7 @@
      TELA DE CARREGAMENTO
      ============================================================ */
   window.addEventListener("load", () => {
-    setTimeout(() => {
-      document.getElementById("loadingScreen").classList.add("hidden");
-    }, 1600);
+    setTimeout(() => { document.getElementById("loadingScreen").classList.add("hidden"); }, 1600);
   });
 
   /* ============================================================
@@ -1221,7 +1069,7 @@
   }
 
   /* ============================================================
-     ÁUDIO — BEEP TÁTICO (sem arquivos externos)
+     ÁUDIO — BEEP TÁTICO
      ============================================================ */
   function playBeep(times){
     times = times || 3;
@@ -1246,15 +1094,43 @@
     }
     tone();
   }
-
   function vibrateDevice(){
-    if(navigator.vibrate){
-      navigator.vibrate([260, 120, 260, 120, 260]);
+    if(navigator.vibrate){ navigator.vibrate([260, 120, 260, 120, 260]); }
+  }
+
+  /* ============================================================
+     BRIEFING DE ABERTURA
+     ============================================================ */
+  function generateBriefing(){
+    const rank = document.getElementById("officerRank").value;
+    const name = document.getElementById("officerName").value.trim();
+    const hint = document.getElementById("officerHint");
+
+    if(!rank || name.length < 2){
+      hint.textContent = "Selecione a patente e informe o nome do oficial para gerar o briefing.";
+      return;
+    }
+    hint.textContent = "";
+    officerLabel = rank + " " + name;
+
+    const speech = "Eu, " + officerLabel + ", serei responsável por esse maldito exame. Espero respeito de vocês. Se não tiverem respeito, serão tratados igualmente.";
+    document.getElementById("briefingMain").textContent = speech;
+    document.getElementById("briefingSignature").textContent = "— " + officerLabel + " · 1º Batalhão de Forças Especiais";
+
+    document.getElementById("panelBriefing").classList.remove("hidden-section");
+    document.getElementById("panelOrientacoes").classList.remove("hidden-section");
+    document.getElementById("panelBriefing").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function copyBriefing(){
+    const text = document.getElementById("briefingMain").textContent;
+    if(navigator.clipboard){
+      navigator.clipboard.writeText(text).catch(() => {});
     }
   }
 
   /* ============================================================
-     INÍCIO DO EXAME
+     INÍCIO DA APLICAÇÃO DO EXAME
      ============================================================ */
   function startExam(){
     const input = document.getElementById("recruitName");
@@ -1262,16 +1138,14 @@
     const name = input.value.trim();
 
     if(name.length < 2){
-      hint.textContent = "Informe o nome completo do recruta para prosseguir.";
+      hint.textContent = "Informe o nome completo do candidato para prosseguir.";
       input.focus();
       return;
     }
     hint.textContent = "";
     recruitName = name;
-    examStartedAt = new Date();
 
     document.getElementById("progressoNome").textContent = recruitName;
-    document.getElementById("panelRegistro").classList.add("hidden-section");
     document.getElementById("panelProgresso").classList.remove("hidden-section");
     document.getElementById("panelEtapas").classList.remove("hidden-section");
     document.getElementById("panelPontuacao").classList.remove("hidden-section");
@@ -1309,7 +1183,6 @@
         setButtonsState(index);
         triggerTimeUpEffects(index);
       }
-
       updateProgressUI();
     }, 1000);
   }
@@ -1326,10 +1199,7 @@
 
   function resetTimer(index){
     const st = stageState[index];
-    if(st.interval){
-      clearInterval(st.interval);
-      st.interval = null;
-    }
+    if(st.interval){ clearInterval(st.interval); st.interval = null; }
     st.remaining = stages[index].duration;
     st.status = (index === currentStageIndex) ? "active" : st.status;
     document.getElementById("esgotado" + index).classList.remove("show");
@@ -1367,9 +1237,9 @@
       esgotado:  ["Esgotada",    "tag-esgotado"],
       completed: ["Concluída",   "tag-completed"]
     };
-    const [label, cls] = map[stageState[index].status] || map.locked;
-    tag.textContent = label;
-    tag.className = "stage-status-tag " + cls;
+    const pair = map[stageState[index].status] || map.locked;
+    tag.textContent = pair[0];
+    tag.className = "stage-status-tag " + pair[1];
   }
 
   function setButtonsState(index){
@@ -1395,10 +1265,7 @@
     if(index !== currentStageIndex) return;
     const st = stageState[index];
 
-    if(st.interval){
-      clearInterval(st.interval);
-      st.interval = null;
-    }
+    if(st.interval){ clearInterval(st.interval); st.interval = null; }
     st.status = "completed";
     document.getElementById("esgotado" + index).classList.remove("show");
     document.getElementById("stageCard" + index).classList.remove("alert-flash");
@@ -1436,21 +1303,16 @@
     document.getElementById("metaEtapasRestantes").textContent = remainingCount;
 
     let secondsLeft = stageState[currentStageIndex].remaining;
-    for(let i = currentStageIndex + 1; i < totalStages; i++){
-      secondsLeft += stages[i].duration;
-    }
+    for(let i = currentStageIndex + 1; i < totalStages; i++){ secondsLeft += stages[i].duration; }
     document.getElementById("metaTempoRestante").textContent = formatTime(secondsLeft);
 
     const elapsedFraction = (stages[currentStageIndex].duration - stageState[currentStageIndex].remaining) / stages[currentStageIndex].duration;
-    const progressValue = ((completedCount + (stateIsTerminal(currentStageIndex) ? 1 : Math.max(0, elapsedFraction))) / totalStages) * 100;
+    const terminal = stageState[currentStageIndex].status === "completed";
+    const progressValue = ((completedCount + (terminal ? 1 : Math.max(0, elapsedFraction))) / totalStages) * 100;
     const clamped = Math.min(100, Math.max(0, progressValue));
 
     document.getElementById("progressFill").style.width = clamped + "%";
     document.getElementById("progressPercent").textContent = Math.round(clamped) + "% concluído";
-  }
-
-  function stateIsTerminal(index){
-    return stageState[index].status === "completed";
   }
 
   /* ============================================================
@@ -1498,6 +1360,7 @@
     document.getElementById("resultScore").textContent = totalScore.toFixed(1);
     const now = new Date();
     document.getElementById("resultHora").textContent = pad(now.getHours()) + ":" + pad(now.getMinutes()) + ":" + pad(now.getSeconds());
+    document.getElementById("resultOficial").textContent = "Avaliação conduzida por: " + officerLabel;
     document.getElementById("progressFill").style.width = "100%";
     document.getElementById("progressPercent").textContent = "100% concluído";
     document.getElementById("panelResultado").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -1533,8 +1396,7 @@
     document.getElementById("panelProgresso").classList.add("hidden-section");
     document.getElementById("panelEtapas").classList.add("hidden-section");
     document.getElementById("panelPontuacao").classList.add("hidden-section");
-    document.getElementById("panelRegistro").classList.remove("hidden-section");
-    document.getElementById("panelRegistro").scrollIntoView({ behavior: "smooth", block: "start" });
+    document.getElementById("panelBriefing").scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   /* ============================================================
